@@ -18,6 +18,12 @@ from models.armodel.inference import (
     ConditinedFlattenARCodecDecoder,
 )
 
+from models.latinx.artifacts import (
+    G2P_CHECKPOINT,
+    HIFI_CHECKPOINT,
+    PHONEME_TOKENIZER,
+    VQ_AUTOENCODER_CHECKPOINT,
+)
 from models.latinx.inference_utils import (
     prepare_texts,
     run_generation,
@@ -45,7 +51,7 @@ def load_g2p(
     g2p = Charylu_G2P(params, device=device)
 
     g2p.load(
-        "./modelos_treinados/g2p/v2_small_balanced/models_95001.pt",
+        str(G2P_CHECKPOINT),
         load_model=load_model,
     )
     g2p.eval()
@@ -76,9 +82,7 @@ def load_mel_generator(device: torch.device):
 
 
 def load_phoneme_tokenizer():
-    tokenizer = PhonTokenizer(
-        tokenizer_path="/home/luis/projetos/LatinX/src/PhonTokenizer/tokenizer_v3.json"
-    )
+    tokenizer = PhonTokenizer(tokenizer_path=str(PHONEME_TOKENIZER))
     tokenizer.load()
     return tokenizer
 
@@ -94,7 +98,7 @@ def load_hifi():
     #     map_location="cpu",
     # )
     checkpoint = torch.load(
-        f"/home/luis/projetos/LatinX/modelos_treinados/hifi/hifi_novo_big_v2/last.pt",
+        HIFI_CHECKPOINT,
         map_location="cpu",
     )
     generator.load_state_dict(checkpoint["generator"])
@@ -106,7 +110,7 @@ def load_image_autoencoder():
     model = VQAutoEncoder(params=model_5_params)
     model.load_state_dict(
         torch.load(
-            "/home/luis/projetos/LatinX/modelos_treinados/vq_autoencoder/vq_autoencoder_v43/last.pt",
+            VQ_AUTOENCODER_CHECKPOINT,
             map_location="cpu",
         )["autoencoder"]
     )

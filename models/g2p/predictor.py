@@ -9,6 +9,7 @@ import torch
 from unidecode import unidecode
 
 from models.g2p.model import EncDec, EncDecParams
+from models.latinx.artifacts import G2P_TOKENIZE, G2P_UNTOKENIZE
 
 lang_tokens = {"en": 1, "es": 2, "it": 3, "fr": 4, "pt": 5, "ro": 6}
 
@@ -37,13 +38,9 @@ class Charylu_G2P(torch.nn.Module):
             self.model.to(self.device)
             self.model.eval()
 
-        self.tokenize = json.loads(
-            Path("models/g2p/dicts/tokenize_3.json").read_text(encoding="utf8")
-        )
+        self.tokenize = json.loads(G2P_TOKENIZE.read_text(encoding="utf8"))
 
-        self.untokenize = json.loads(
-            Path("models/g2p/dicts/untokenize_3.json").read_text(encoding="utf8")
-        )
+        self.untokenize = json.loads(G2P_UNTOKENIZE.read_text(encoding="utf8"))
         # numeros ficam como strings
         self.untokenize = {int(n): v for n, v in self.untokenize.items()}
 

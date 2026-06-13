@@ -7,11 +7,13 @@ import numpy as np
 
 from src.decoding import LMPipeline
 from src.audio_utils import post_process_generated, load_16k, make_mel_oficial
+from src.num_to_text.conversor import converte_numeros_texto
 
 
 def prepare_texts(texts, langs, g2p_model, tokenizer):
     tokens_fons = []
     for t, l in zip(texts, langs):
+        t = converte_numeros_texto(t, l)
         f = g2p_model.predict_batch_of_texts([t], [l])
         # tokenized = tokenizer.tokenize(" suə ˈpeyʃə ˈdoydə, ˈtʃi ˈãmʊ")
         tokenized = tokenizer.tokenize(f"<LANG_{l.upper()}>" + f[0])
