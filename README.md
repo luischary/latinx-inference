@@ -9,4 +9,7 @@ This branch is being cleaned as the inference branch. The current focus is:
 - centralize local artifact paths in `models/latinx/artifacts.py`;
 - keep large checkpoints out of git and map them for Hugging Face Hub download.
 
-See `docs/artifact-map.md` for the runtime code map and the exact checkpoint/tokenizer files expected by the code.
+See:
+
+- `docs/artifact-map.md` for the runtime code map and the exact checkpoint/tokenizer files expected by the code.
+- `docs/roadmap.md` for the remaining work before a usable public/research release.
