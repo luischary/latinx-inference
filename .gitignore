@@ -216,3 +216,26 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# especificos
+.vscode/
+inferencias/
+flow_inference/
+binaries/
+modelos_treinados/
+old/
+tests/
+
+data/img_mel/*.pq
+!data/img_mel/metadatados_geral_completo_quali/
+
+*.bz2
+*.mp3
+*.ogg
+*.wav
+*.png
+*.pq
+*.pt
+
+venv_novo
+venv_tts
