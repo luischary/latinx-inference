@@ -7,17 +7,17 @@ This is the working checklist for the `inference` branch. It records known follo
 - [ ] Finalize `requirements.txt`.
   - Luis will test version combinations locally, especially PyTorch/Torchaudio/CUDA compatibility.
   - After the working stack is known, reduce requirements to the minimum inference surface rather than the original training environment.
-- [ ] Upload the large model artifacts to Hugging Face Hub.
-  - Suggested layout is documented in `docs/artifact-map.md`.
-  - Required checkpoints:
-    - `modelos_treinados/g2p/v2_small_balanced/models_95001.pt`
-    - `modelos_treinados/auto-regressive/preference/400k_basev5_hb/models_3601.pt`
-    - `modelos_treinados/hifi/hifi_novo_big_v2/last.pt`
-    - `modelos_treinados/vq_autoencoder/vq_autoencoder_v43/last.pt`
-- [ ] Implement artifact download from Hugging Face Hub.
-  - Add a small, explicit downloader script or function.
-  - It should materialize the exact local paths expected by `models/latinx/artifacts.py`.
-  - Prefer idempotent behavior: skip existing files unless `--force` is passed.
+- [x] Upload the large model artifacts to Hugging Face Hub.
+  - Repo: `LuisChary/LatinX-TTS`.
+  - Flat artifact names confirmed by Luis:
+    - `g2p.pt`
+    - `ar_decoder.pt`
+    - `hifi.pt`
+    - `vq_autoencoder.pt`
+- [x] Implement artifact download from Hugging Face Hub.
+  - `models/latinx/artifacts.py` centralizes the repo id, filenames, env overrides, and `huggingface_hub.hf_hub_download` calls.
+  - `scripts/download_artifacts.py --check-only` validates the flat Hub layout without downloading large weights.
+  - Runtime loaders now download/cache missing artifacts automatically and load direct state dicts.
 - [ ] Verify the end-to-end inference path locally after dependencies and artifacts are available.
   - Instantiate `LatinX`.
   - Test at least one short text per supported language if possible: `pt`, `en`, `es`, `it`, `fr`, `ro`.

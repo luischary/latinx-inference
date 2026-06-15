@@ -1,6 +1,6 @@
 # LatinX inference artifact map
 
-This branch keeps the repository focused on inference code. Large model checkpoints should live outside git, preferably in a Hugging Face Hub model repository, and be downloaded into the paths below before running inference.
+This branch keeps the repository focused on inference code. Large model checkpoints live outside git in the Hugging Face Hub model repository `LuisChary/LatinX-TTS`. Runtime loaders now resolve/download those files through `models/latinx/artifacts.py` before running inference.
 
 ## Runtime entry points
 
@@ -13,38 +13,41 @@ This branch keeps the repository focused on inference code. Large model checkpoi
 - `teste_nova_inferencia.py`
   - Minimal local smoke/example script.
 
-## Artifact path constants
+## Hugging Face Hub artifacts
 
-Centralized in `models/latinx/artifacts.py`.
+The default Hub repo is `LuisChary/LatinX-TTS`. It uses a flat layout:
 
-| Component | Local path expected by code | Source / upload target |
+| Component | HF filename | Previous local training-tree path accepted as fallback |
 | --- | --- | --- |
-| G2P checkpoint | `modelos_treinados/g2p/v2_small_balanced/models_95001.pt` | Hugging Face Hub |
-| AR decoder checkpoint | `modelos_treinados/auto-regressive/preference/400k_basev5_hb/models_3601.pt` | Hugging Face Hub |
-| HiFi checkpoint | `modelos_treinados/hifi/hifi_novo_big_v2/last.pt` | Hugging Face Hub |
-| VQ autoencoder checkpoint | `modelos_treinados/vq_autoencoder/vq_autoencoder_v43/last.pt` | Hugging Face Hub |
-| Phoneme tokenizer | `src/PhonTokenizer/tokenizer_v3.json` | Kept in git for now |
-| G2P tokenizer table | `models/g2p/dicts/tokenize_3.json` | Kept in git for now |
-| G2P inverse tokenizer table | `models/g2p/dicts/untokenize_3.json` | Kept in git for now |
+| G2P checkpoint | `g2p.pt` | `modelos_treinados/g2p/v2_small_balanced/models_95001.pt` |
+| AR decoder checkpoint | `ar_decoder.pt` | `modelos_treinados/auto-regressive/preference/400k_basev5_hb/models_3601.pt` |
+| HiFi checkpoint | `hifi.pt` | `modelos_treinados/hifi/hifi_novo_big_v2/last.pt` |
+| VQ autoencoder checkpoint | `vq_autoencoder.pt` | `modelos_treinados/vq_autoencoder/vq_autoencoder_v43/last.pt` |
+| Phoneme tokenizer | kept in git | `src/PhonTokenizer/tokenizer_v3.json` |
+| G2P tokenizer table | kept in git | `models/g2p/dicts/tokenize_3.json` |
+| G2P inverse tokenizer table | kept in git | `models/g2p/dicts/untokenize_3.json` |
 
-Suggested Hugging Face Hub layout: mirror the local `modelos_treinados/...` tree exactly, so a downloader can materialize files without path translation.
+The new HF checkpoints are expected to be direct `state_dict`s. The loaders keep a compatibility fallback for the previous nested checkpoint keys (`modelo`, `model`, `generator`, `autoencoder`) so old local artifacts can still be used while migrating.
 
-```text
-modelos_treinados/
-  g2p/
-    v2_small_balanced/
-      models_95001.pt
-  auto-regressive/
-    preference/
-      400k_basev5_hb/
-        models_3601.pt
-  hifi/
-    hifi_novo_big_v2/
-      last.pt
-  vq_autoencoder/
-    vq_autoencoder_v43/
-      last.pt
+### Download/check commands
+
+Validate the Hub file layout without downloading the large weights:
+
+```bash
+python scripts/download_artifacts.py --check-only
 ```
+
+Download everything into the Hugging Face cache:
+
+```bash
+python scripts/download_artifacts.py
+```
+
+Environment overrides:
+
+- `LATINX_HF_REPO_ID` — alternate Hub repo id.
+- `LATINX_HF_REVISION` — pin a branch/tag/commit.
+- `LATINX_HF_CACHE_DIR` — choose a dedicated HF cache directory.
 
 ## Runtime code map
 

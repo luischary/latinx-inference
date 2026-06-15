@@ -1,13 +1,8 @@
-import math
-from pathlib import Path
-
 import torch
 
 from models.hifi.model import Generator
 from models.vqautoencoder.model_2 import VQAutoEncoder
 from models.vqautoencoder.configs import model_5_params
-
-from models.hifi.model import Generator
 import models.hifi.configs as hifi_configs
 
 from src.PhonTokenizer.tokenizer import PhonTokenizer
@@ -18,18 +13,21 @@ from models.armodel.inference import (
     ConditinedFlattenARCodecDecoder,
 )
 
-from models.latinx.artifacts import (
-    G2P_CHECKPOINT,
-    HIFI_CHECKPOINT,
-    PHONEME_TOKENIZER,
-    VQ_AUTOENCODER_CHECKPOINT,
-)
+from models.latinx.artifacts import PHONEME_TOKENIZER, resolve_artifact_path
 from models.latinx.inference_utils import (
     prepare_texts,
     run_generation,
     finaliza_processamento,
     make_cond_from_file,
 )
+
+
+def _checkpoint_state(checkpoint: object, legacy_key: str) -> object:
+    """Return a direct HF state dict, with old nested checkpoints as fallback."""
+
+    if isinstance(checkpoint, dict) and legacy_key in checkpoint:
+        return checkpoint[legacy_key]
+    return checkpoint
 
 
 def load_g2p(
@@ -51,7 +49,7 @@ def load_g2p(
     g2p = Charylu_G2P(params, device=device)
 
     g2p.load(
-        str(G2P_CHECKPOINT),
+        resolve_artifact_path("g2p"),
         load_model=load_model,
     )
     g2p.eval()
@@ -98,22 +96,21 @@ def load_hifi():
     #     map_location="cpu",
     # )
     checkpoint = torch.load(
-        HIFI_CHECKPOINT,
+        resolve_artifact_path("hifi"),
         map_location="cpu",
     )
-    generator.load_state_dict(checkpoint["generator"])
+    generator.load_state_dict(_checkpoint_state(checkpoint, "generator"))
     generator.eval()
     return generator
 
 
 def load_image_autoencoder():
     model = VQAutoEncoder(params=model_5_params)
-    model.load_state_dict(
-        torch.load(
-            VQ_AUTOENCODER_CHECKPOINT,
-            map_location="cpu",
-        )["autoencoder"]
+    checkpoint = torch.load(
+        resolve_artifact_path("vq_autoencoder"),
+        map_location="cpu",
     )
+    model.load_state_dict(_checkpoint_state(checkpoint, "autoencoder"))
     model.eval()
     return model
 

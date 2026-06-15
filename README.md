@@ -6,8 +6,8 @@ This branch is being cleaned as the inference branch. The current focus is:
 
 - keep only the inference-facing code path;
 - preserve `src/num_to_text` as part of text normalization before G2P;
-- centralize local artifact paths in `models/latinx/artifacts.py`;
-- keep large checkpoints out of git and map them for Hugging Face Hub download.
+- centralize Hugging Face artifact metadata and download/cache logic in `models/latinx/artifacts.py`;
+- load public Hub checkpoints from `LuisChary/LatinX-TTS` using the flat filenames `g2p.pt`, `ar_decoder.pt`, `hifi.pt`, and `vq_autoencoder.pt`.
 
 See:
 

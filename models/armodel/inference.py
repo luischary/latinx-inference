@@ -1,7 +1,7 @@
 import torch.nn as nn
 import torch
 
-from models.latinx.artifacts import AR_DECODER_CHECKPOINT
+from models.latinx.artifacts import resolve_artifact_path
 from models.armodel.model import (
     StackedMelDecoderV1,
     DecoderParams,
@@ -261,10 +261,13 @@ class ConditinedFlattenARCodecDecoder(nn.Module):
             # "/home/luis/projetos/SGCTA/modelos_treinados/auto-regressive/preference/400k_basev3_standard/last.pt",
             # "/home/luis/projetos/SGCTA/modelos_treinados/auto-regressive/preference/400k_basev4_standard/models_2000.pt",
             # "/home/luis/projetos/SGCTA/modelos_treinados/auto-regressive/preference/400k_basev5_hb/last.pt",
-            AR_DECODER_CHECKPOINT,
+            resolve_artifact_path("ar_decoder"),
             map_location="cpu",
         )
-        self.model.load_state_dict(dados["model"])
+        if isinstance(dados, dict) and "model" in dados:
+            # Backwards compatibility with the previous training checkpoint format.
+            dados = dados["model"]
+        self.model.load_state_dict(dados)
         self.model.to(device)
         self.model.eval()
 

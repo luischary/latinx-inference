@@ -9,7 +9,7 @@ import torch
 from unidecode import unidecode
 
 from models.g2p.model import EncDec, EncDecParams
-from models.latinx.artifacts import G2P_TOKENIZE, G2P_UNTOKENIZE
+from models.latinx.artifacts import G2P_TOKENIZE, G2P_UNTOKENIZE, resolve_artifact_path
 
 lang_tokens = {"en": 1, "es": 2, "it": 3, "fr": 4, "pt": 5, "ro": 6}
 
@@ -31,10 +31,18 @@ class Charylu_G2P(torch.nn.Module):
         self.device = device
         self.cache = {}
 
-    def load(self, model_path: str, load_model: bool = True):
+    def load(self, model_path: str | Path | None = None, load_model: bool = True):
         if load_model:
-            dados = torch.load(model_path, map_location="cpu")
-            self.model.load_state_dict(dados["modelo"])
+            checkpoint_path = (
+                Path(model_path)
+                if model_path is not None
+                else resolve_artifact_path("g2p")
+            )
+            state_dict = torch.load(checkpoint_path, map_location="cpu")
+            if isinstance(state_dict, dict) and "modelo" in state_dict:
+                # Backwards compatibility with the previous training checkpoint format.
+                state_dict = state_dict["modelo"]
+            self.model.load_state_dict(state_dict)
             self.model.to(self.device)
             self.model.eval()
 
