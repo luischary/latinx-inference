@@ -226,6 +226,7 @@ modelos_treinados/
 old/
 tests/
 teste_inferencia_final/
+inference_outputs/
 
 data/img_mel/*.pq
 !data/img_mel/metadatados_geral_completo_quali/

@@ -1,0 +1,82 @@
+#!/usr/bin/env python3
+"""Run a small LatinX inference example."""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--text",
+        action="append",
+        dest="texts",
+        help="Text to synthesize. Can be passed multiple times. Defaults to one PT-BR sentence.",
+    )
+    parser.add_argument(
+        "--lang",
+        action="append",
+        dest="langs",
+        help="Language code for each --text. Can be passed multiple times. Defaults to pt.",
+    )
+    parser.add_argument(
+        "--cond-audio-path",
+        help="Optional conditioning/reference audio path for voice preservation.",
+    )
+    parser.add_argument(
+        "--output-dir",
+        default="inference_outputs",
+        help="Directory where generated wav files are written.",
+    )
+    parser.add_argument(
+        "--device",
+        choices=["auto", "cpu", "cuda"],
+        default="auto",
+        help="Inference device. Default: auto.",
+    )
+    return parser.parse_args()
+
+
+def resolve_device(requested: str) -> str:
+    if requested != "auto":
+        return requested
+
+    import torch
+
+    return "cuda" if torch.cuda.is_available() else "cpu"
+
+
+def main() -> None:
+    args = parse_args()
+    texts = args.texts or ["Olá, isso é um teste do LatinX."]
+    langs = args.langs or ["pt"]
+    if len(texts) != len(langs):
+        raise SystemExit(
+            f"Expected the same number of --text and --lang values, got {len(texts)} and {len(langs)}."
+        )
+
+    import torchaudio
+    from models.latinx.inference import LatinX
+
+    device = resolve_device(args.device)
+    output_dir = Path(args.output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    model = LatinX(device=device)
+    audios = model.generate(texts, langs, cond_audio_path=args.cond_audio_path)
+
+    for index, audio in enumerate(audios):
+        output_path = output_dir / f"output_{index}.wav"
+        torchaudio.save(str(output_path), audio, 16000)
+        print(f"Wrote {output_path}")
+
+
+if __name__ == "__main__":
+    main()

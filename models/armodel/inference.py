@@ -242,25 +242,6 @@ class ConditinedFlattenARCodecDecoder(nn.Module):
 
     def load_model(self, device):
         dados = torch.load(
-            # "/home/luis/projetos/SGCTA/modelos_treinados/auto-regressive/finetunning/v6_oficial_7_8k/models_5001.pt",
-            # "/home/luis/projetos/SGCTA/modelos_treinados/auto-regressive/finetunning/v6_oficial_7_8k/models_11500.pt",
-            # "/home/luis/projetos/SGCTA/modelos_treinados/auto-regressive/finetunning/v6_oficial_7_8k/last.pt",
-            # "/home/luis/projetos/SGCTA/modelos_treinados/auto-regressive/finetunning/v6_oficial_7_8k_v3/last.pt",
-            # "/home/luis/projetos/SGCTA/modelos_treinados/auto-regressive/finetunning/v6_oficial_7_8k_v4/last.pt", # esse foi o ultimo valido
-            # "/home/luis/projetos/SGCTA/modelos_treinados/auto-regressive/finetunning/v6_oficial_7_8k_v5/last.pt",
-            # "/home/luis/projetos/SGCTA/modelos_treinados/auto-regressive/finetunning/v6_oficial_8_8k_v3_basev4_schedulefree/models_6000.pt",
-            # "/home/luis/projetos/SGCTA/modelos_treinados/auto-regressive/finetunning/v6_oficial_8_8k_v3_basev4_schedule_v2/models_3001.pt",
-            # "/home/luis/projetos/SGCTA/modelos_treinados/auto-regressive/finetunning/v6_oficial_8_8k_v3_basev4_schedule_v3/last.pt",
-            # "/home/luis/projetos/SGCTA/modelos_treinados/auto-regressive/finetunning/v6_oficial_8_8k_v3_basev5_schedule_v1/last.pt",
-            # "/home/luis/projetos/SGCTA/modelos_treinados/auto-regressive/finetunning/v6_oficial_8_8k_v3_basev7_schedule_v4/last.pt",
-            # "/home/luis/projetos/SGCTA/inferencias/validation/pesos_validacao.pt",
-            # "/home/luis/projetos/SGCTA/modelos_treinados/auto-regressive/preference/new_v6_oficial_8_8k_highbeta_gamma000_lowlr/models_1601.pt",
-            # "/home/luis/projetos/SGCTA/modelos_treinados/auto-regressive/preference/new_v6_oficial_8_8k_dpo_beta03_lr1e6_batch8/models_1601.pt",
-            # "/home/luis/projetos/SGCTA/modelos_treinados/auto-regressive/finetunning/400k_basev8_schedule_v0/last.pt",
-            # "/home/luis/projetos/SGCTA/modelos_treinados/auto-regressive/preference/400k_basev2_standard/models_2800.pt",
-            # "/home/luis/projetos/SGCTA/modelos_treinados/auto-regressive/preference/400k_basev3_standard/last.pt",
-            # "/home/luis/projetos/SGCTA/modelos_treinados/auto-regressive/preference/400k_basev4_standard/models_2000.pt",
-            # "/home/luis/projetos/SGCTA/modelos_treinados/auto-regressive/preference/400k_basev5_hb/last.pt",
             resolve_artifact_path("ar_decoder"),
             map_location="cpu",
         )

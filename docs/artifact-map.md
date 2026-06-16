@@ -1,6 +1,6 @@
 # LatinX inference artifact map
 
-This branch keeps the repository focused on inference code. Large model checkpoints live outside git in the Hugging Face Hub model repository `LuisChary/LatinX-TTS`. Runtime loaders now resolve/download those files through `models/latinx/artifacts.py` before running inference.
+This branch keeps the repository focused on inference code. Large model checkpoints live outside git in the Hugging Face Hub model repository `LuisChary/LatinX-TTS`. Runtime loaders resolve/download those files through `models/latinx/artifacts.py` before running inference.
 
 ## Runtime entry points
 
@@ -10,8 +10,12 @@ This branch keeps the repository focused on inference code. Large model checkpoi
 - `models/latinx/inference_utils.py`
   - Text preprocessing, G2P preparation, conditioning audio encoding, generation loop, and final audio reconstruction.
   - Uses `src.num_to_text.conversor.converte_numeros_texto` before G2P, so `src/num_to_text` is part of inference and must remain.
-- `teste_nova_inferencia.py`
-  - Minimal local smoke/example script.
+- `scripts/download_artifacts.py`
+  - Checks/downloads the expected Hugging Face artifacts.
+- `scripts/smoke_test.py`
+  - Import and model-loading smoke tests.
+- `scripts/run_inference.py`
+  - Small CLI example for generating audio.
 
 ## Hugging Face Hub artifacts
 
@@ -27,7 +31,7 @@ The default Hub repo is `LuisChary/LatinX-TTS`. It uses a flat layout:
 | G2P tokenizer table | kept in git | `models/g2p/dicts/tokenize_3.json` |
 | G2P inverse tokenizer table | kept in git | `models/g2p/dicts/untokenize_3.json` |
 
-The new HF checkpoints are expected to be direct `state_dict`s. The loaders keep a compatibility fallback for the previous nested checkpoint keys (`modelo`, `model`, `generator`, `autoencoder`) so old local artifacts can still be used while migrating.
+The public HF checkpoints are expected to be direct `state_dict`s. The loaders keep a compatibility fallback for the previous nested checkpoint keys (`modelo`, `model`, `generator`, `autoencoder`) so old local artifacts can still be used while migrating.
 
 ### Download/check commands
 
@@ -92,8 +96,8 @@ Removed files were training notebooks/scripts, unused model variants, raw dictio
 - `models/g2p/dicts/untokenize_3.json`
 - Runtime architecture modules needed by the inference loaders.
 
-## Open TODOs
+## Remaining release cleanup
 
-- Add an actual Hugging Face Hub downloader once the final repo id and artifact naming are decided.
-- Finalize `requirements.txt`; the current file still reflects the source environment and is likely broader than the cleaned inference surface.
-- Replace remaining commented historical absolute paths with notes or config once final checkpoint names are confirmed.
+- Keep README commands in sync with the validated install/runtime flow.
+- Replace or document any remaining historical absolute paths outside the active runtime path.
+- Add more automated tests when a lightweight fixture or mock artifact flow is available.

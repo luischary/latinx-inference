@@ -91,10 +91,6 @@ def load_hifi():
         n_mels=hifi_configs.n_mels,
         model_dim=hifi_configs.model_dim,
     )
-    # checkpoint = torch.load(
-    #     f"/home/luis/projetos/LatinX/modelos_treinados/hifi/hifi_novo_v1/last.pt",
-    #     map_location="cpu",
-    # )
     checkpoint = torch.load(
         resolve_artifact_path("hifi"),
         map_location="cpu",
