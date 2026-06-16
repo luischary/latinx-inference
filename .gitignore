@@ -239,3 +239,8 @@ data/img_mel/*.pq
 
 venv_novo
 venv_tts
+venv_teste
+
+pesos/
+salva_pesos.py
+upload_hf.py

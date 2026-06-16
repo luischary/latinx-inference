@@ -33,7 +33,8 @@ class Charylu_G2P(torch.nn.Module):
     def load(self, model_path: str, load_model: bool = True):
         if load_model:
             dados = torch.load(model_path, map_location="cpu")
-            self.model.load_state_dict(dados["modelo"])
+            # self.model.load_state_dict(dados["modelo"])
+            self.model.load_state_dict(dados)
             self.model.to(self.device)
             self.model.eval()
 

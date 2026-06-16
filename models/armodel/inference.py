@@ -260,10 +260,12 @@ class ConditinedFlattenARCodecDecoder(nn.Module):
             # "/home/luis/projetos/SGCTA/modelos_treinados/auto-regressive/preference/400k_basev3_standard/last.pt",
             # "/home/luis/projetos/SGCTA/modelos_treinados/auto-regressive/preference/400k_basev4_standard/models_2000.pt",
             # "/home/luis/projetos/SGCTA/modelos_treinados/auto-regressive/preference/400k_basev5_hb/last.pt",
-            "/home/luis/projetos/LatinX/modelos_treinados/auto-regressive/preference/400k_basev5_hb/models_3601.pt",
+            # "/home/luis/projetos/LatinX/modelos_treinados/auto-regressive/preference/400k_basev5_hb/models_3601.pt",
+            "pesos/ar_decoder.pt",
             map_location="cpu",
         )
-        self.model.load_state_dict(dados["model"])
+        # self.model.load_state_dict(dados["model"])
+        self.model.load_state_dict(dados)
         self.model.to(device)
         self.model.eval()
 

@@ -45,7 +45,8 @@ def load_g2p(
     g2p = Charylu_G2P(params, device=device)
 
     g2p.load(
-        "./modelos_treinados/g2p/v2_small_balanced/models_95001.pt",
+        # "./modelos_treinados/g2p/v2_small_balanced/models_95001.pt",
+        "pesos/g2p.pt",
         load_model=load_model,
     )
     g2p.eval()
@@ -94,10 +95,12 @@ def load_hifi():
     #     map_location="cpu",
     # )
     checkpoint = torch.load(
-        f"/home/luis/projetos/LatinX/modelos_treinados/hifi/hifi_novo_big_v2/last.pt",
+        # f"/home/luis/projetos/LatinX/modelos_treinados/hifi/hifi_novo_big_v2/last.pt",
+        "pesos/hifi.pt",
         map_location="cpu",
     )
-    generator.load_state_dict(checkpoint["generator"])
+    # generator.load_state_dict(checkpoint["generator"])
+    generator.load_state_dict(checkpoint)
     generator.eval()
     return generator
 
@@ -106,9 +109,11 @@ def load_image_autoencoder():
     model = VQAutoEncoder(params=model_5_params)
     model.load_state_dict(
         torch.load(
-            "/home/luis/projetos/LatinX/modelos_treinados/vq_autoencoder/vq_autoencoder_v43/last.pt",
+            # "/home/luis/projetos/LatinX/modelos_treinados/vq_autoencoder/vq_autoencoder_v43/last.pt",
+            "pesos/vq_autoencoder.pt",
             map_location="cpu",
-        )["autoencoder"]
+        )
+        # )["autoencoder"]
     )
     model.eval()
     return model

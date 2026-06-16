@@ -9,11 +9,14 @@ except ModuleNotFoundError as e:
     FLASH_AVAILABLE = False
     print("FLASH ATTENTION NAO ESTA DISPONIVEL")
 
-from charylumodels.transformer.rotary import apply_rotary_emb, apply_cross_rotary_emb
-from charylumodels.transformer.attention import qkv_attention, make_causal_mask
-from charylumodels.transformer.transformer_blocks import FeedFowardBlock
-from charylumodels.transformer.norm import RMSNorm
-from charylumodels.transformer.utils import TransformerCache
+from src.charylumodels.transformer.rotary import (
+    apply_rotary_emb,
+    apply_cross_rotary_emb,
+)
+from src.charylumodels.transformer.attention import qkv_attention, make_causal_mask
+from src.charylumodels.transformer.transformer_blocks import FeedFowardBlock
+from src.charylumodels.transformer.norm import RMSNorm
+from src.charylumodels.transformer.utils import TransformerCache
 
 
 class RotaryMultiHeadAttention(nn.Module):
