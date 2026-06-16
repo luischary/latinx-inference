@@ -81,7 +81,7 @@ python scripts/run_inference.py \
   --output-dir inference_outputs
 ```
 
-Multiple languages:
+Multiple languages. By default, the script generates each item sequentially. This is slower than a single batch, but it is safer for pre-release validation because it avoids batch-cache/finalization interactions during stochastic decoding:
 
 ```bash
 python scripts/run_inference.py \
@@ -89,7 +89,18 @@ python scripts/run_inference.py \
   --text "I think I have mad cow disease" --lang en \
   --text "yo creo que tengo la enfermedad de la vaca loca" --lang es \
   --text "Je suis atteint de la maladie de la vache folle" --lang fr \
-  --output-dir inference_outputs
+  --output-dir inference_outputs \
+  --seed 1234
+```
+
+To intentionally exercise batched generation, add `--batch`:
+
+```bash
+python scripts/run_inference.py \
+  --text "Eu estou com a doença da vaca louca" --lang pt \
+  --text "I think I have mad cow disease" --lang en \
+  --batch \
+  --output-dir inference_outputs_batch
 ```
 
 With conditioning/reference audio:
