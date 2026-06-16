@@ -4,7 +4,6 @@
 from __future__ import annotations
 
 import argparse
-import random
 import sys
 from pathlib import Path
 
@@ -42,19 +41,6 @@ def parse_args() -> argparse.Namespace:
         default="auto",
         help="Inference device. Default: auto.",
     )
-    parser.add_argument(
-        "--batch",
-        action="store_true",
-        help=(
-            "Generate all requested texts in one batch. The default is sequential "
-            "generation, which is slower but safer for pre-release smoke tests."
-        ),
-    )
-    parser.add_argument(
-        "--seed",
-        type=int,
-        help="Optional random seed for reproducible sampling.",
-    )
     return parser.parse_args()
 
 
@@ -67,42 +53,6 @@ def resolve_device(requested: str) -> str:
     return "cuda" if torch.cuda.is_available() else "cpu"
 
 
-def set_seed(seed: int | None) -> None:
-    if seed is None:
-        return
-
-    import numpy as np
-    import torch
-
-    random.seed(seed)
-    np.random.seed(seed)
-    torch.manual_seed(seed)
-    if torch.cuda.is_available():
-        torch.cuda.manual_seed_all(seed)
-
-
-def validate_audio(audio, index: int) -> None:
-    import torch
-
-    if audio.numel() == 0:
-        raise RuntimeError(f"Generated audio {index} is empty.")
-    if not torch.isfinite(audio).all():
-        raise RuntimeError(f"Generated audio {index} contains NaN or Inf values.")
-    if audio.shape[-1] == 0:
-        raise RuntimeError(f"Generated audio {index} has zero samples.")
-
-
-def write_outputs(audios, output_dir: Path, start_index: int = 0) -> None:
-    import torchaudio
-
-    for local_index, audio in enumerate(audios):
-        index = start_index + local_index
-        validate_audio(audio, index)
-        output_path = output_dir / f"output_{index}.wav"
-        torchaudio.save(str(output_path), audio, 16000)
-        print(f"Wrote {output_path}")
-
-
 def main() -> None:
     args = parse_args()
     texts = args.texts or ["Olá, isso é um teste do LatinX."]
@@ -112,27 +62,20 @@ def main() -> None:
             f"Expected the same number of --text and --lang values, got {len(texts)} and {len(langs)}."
         )
 
+    import torchaudio
     from models.latinx.inference import LatinX
 
-    set_seed(args.seed)
     device = resolve_device(args.device)
     output_dir = Path(args.output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
 
     model = LatinX(device=device)
+    audios = model.generate(texts, langs, cond_audio_path=args.cond_audio_path)
 
-    if args.batch:
-        audios = model.generate(texts, langs, cond_audio_path=args.cond_audio_path)
-        if len(audios) != len(texts):
-            raise RuntimeError(f"Expected {len(texts)} audios, got {len(audios)}.")
-        write_outputs(audios, output_dir)
-        return
-
-    for index, (text, lang) in enumerate(zip(texts, langs)):
-        audios = model.generate([text], [lang], cond_audio_path=args.cond_audio_path)
-        if len(audios) != 1:
-            raise RuntimeError(f"Expected 1 audio for item {index}, got {len(audios)}.")
-        write_outputs(audios, output_dir, start_index=index)
+    for index, audio in enumerate(audios):
+        output_path = output_dir / f"output_{index}.wav"
+        torchaudio.save(str(output_path), audio, 16000)
+        print(f"Wrote {output_path}")
 
 
 if __name__ == "__main__":
