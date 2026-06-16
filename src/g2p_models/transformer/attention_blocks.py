@@ -1,3 +1,5 @@
+import logging
+
 import torch
 import torch.nn as nn
 import numpy as np
@@ -5,9 +7,11 @@ import numpy as np
 FLASH_AVAILABLE = True
 try:
     from flash_attn import flash_attn_func
-except ModuleNotFoundError as e:
+except ModuleNotFoundError:
     FLASH_AVAILABLE = False
-    print("FLASH ATTENTION NAO ESTA DISPONIVEL")
+    logging.getLogger(__name__).debug(
+        "flash-attn is not available; using fallback attention"
+    )
 
 from src.charylumodels.transformer.rotary import (
     apply_rotary_emb,

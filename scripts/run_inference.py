@@ -4,7 +4,9 @@
 from __future__ import annotations
 
 import argparse
+import random
 import sys
+import warnings
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -41,6 +43,11 @@ def parse_args() -> argparse.Namespace:
         default="auto",
         help="Inference device. Default: auto.",
     )
+    parser.add_argument(
+        "--seed",
+        type=int,
+        help="Optional random seed for reproducible sampling.",
+    )
     return parser.parse_args()
 
 
@@ -53,7 +60,33 @@ def resolve_device(requested: str) -> str:
     return "cuda" if torch.cuda.is_available() else "cpu"
 
 
+def set_seed(seed: int | None) -> None:
+    if seed is None:
+        return
+
+    import numpy as np
+    import torch
+
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(seed)
+
+
+def configure_warnings() -> None:
+    # HiFi-GAN currently uses torch.nn.utils.weight_norm. PyTorch emits a
+    # deprecation warning for this API, but it is expected for this checkpointed
+    # architecture and does not affect inference.
+    warnings.filterwarnings(
+        "ignore",
+        category=FutureWarning,
+        message=r".*torch\.nn\.utils\.weight_norm.*deprecated.*",
+    )
+
+
 def main() -> None:
+    configure_warnings()
     args = parse_args()
     texts = args.texts or ["Olá, isso é um teste do LatinX."]
     langs = args.langs or ["pt"]
@@ -66,6 +99,7 @@ def main() -> None:
     from models.latinx.inference import LatinX
 
     device = resolve_device(args.device)
+    set_seed(args.seed)
     output_dir = Path(args.output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
 

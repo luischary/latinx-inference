@@ -1,5 +1,6 @@
 from pathlib import Path
 import math
+import logging
 
 import torch
 from tqdm import tqdm
@@ -37,7 +38,7 @@ def prepare_cond(tokens: torch.Tensor, raw: bool = False):
 
 def random_conditioning_selection(mel_indices):
     B, M, L = mel_indices.shape
-    print(mel_indices.shape)
+    logging.getLogger(__name__).debug("conditioning mel indices shape: %s", mel_indices.shape)
     if L > 3960 // 20:  # 198
         start = np.random.randint(0, L - 198)
         end = start + 198

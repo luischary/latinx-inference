@@ -89,7 +89,8 @@ python scripts/run_inference.py \
   --text "I think I have mad cow disease" --lang en \
   --text "yo creo que tengo la enfermedad de la vaca loca" --lang es \
   --text "Je suis atteint de la maladie de la vache folle" --lang fr \
-  --output-dir inference_outputs
+  --output-dir inference_outputs \
+  --seed 1234
 ```
 
 With conditioning/reference audio:
