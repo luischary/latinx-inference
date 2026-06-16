@@ -130,17 +130,20 @@ def download_artifact(name: str, force_download: bool = False) -> Path:
 def resolve_artifact_path(name: str, download: bool = True) -> Path:
     """Resolve the checkpoint path for a runtime artifact.
 
-    If the previous local training-tree path exists, it is used first. Otherwise,
-    when ``download`` is true, the flat file is downloaded from the Hugging Face
-    Hub and the cache path is returned.
+    Prefer ``./pesos/<filename>`` when present, because that is the local layout
+    used by the validated inference branch. If that file is absent, fall back to
+    the previous training-tree path and finally to the Hugging Face Hub artifact.
     """
 
     artifact = get_artifact(name)
+    local_pesos_path = REPO_ROOT / "pesos" / artifact.filename
+    if local_pesos_path.exists():
+        return local_pesos_path
     if artifact.legacy_path.exists():
         return artifact.legacy_path
     if download:
         return download_artifact(name)
-    return artifact.legacy_path
+    return local_pesos_path
 
 
 def download_all_artifacts(force_download: bool = False) -> dict[str, Path]:
