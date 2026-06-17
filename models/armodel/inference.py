@@ -99,3 +99,6 @@ class ConditinedFlattenARCodecDecoder(nn.Module):
     def clear_cache(self):
         self.reset_pos()
         self.model.clear_cache()
+
+    def clear_batch_from_cache(self, n: int):
+        self.model.clear_batch_from_cache(n)
