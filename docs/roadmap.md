@@ -39,6 +39,7 @@ This is the working checklist for the `inference` branch. It records known follo
   - First low-risk pass completed for HiFi-GAN: removed training-only discriminator modules/losses and training config constants, keeping the inference `Generator` stack and its config.
   - Second low-risk pass completed for VQ autoencoder: kept the `model_5_params` inference config and removed training-only discriminator/lambda code.
   - Third low-risk pass completed for VQ codebooks: kept only the `ProjectionCodebook` used by `VQAutoEncoder` and removed unused experimental codebook variants.
+  - Fourth pass completed for the AR decoder: kept only the `ConditinedFlattenARCodecDecoder` runtime wrapper and the `FalttenMelDecoderV2` inference architecture required by the public checkpoint.
 - [ ] Add a README tutorial.
   - Installation assumptions.
   - Artifact download step.

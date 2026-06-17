@@ -1,204 +1,8 @@
-import torch.nn as nn
 import torch
+import torch.nn as nn
 
 from models.latinx.artifacts import resolve_artifact_path
-from models.armodel.model import (
-    StackedMelDecoderV1,
-    DecoderParams,
-    StackedMelDecoderV2,
-    FalttenMelDecoder,
-    FalttenMelDecoderV2,
-)
-
-
-class ARCodecDecoder(nn.Module):
-    def __init__(self, params: DecoderParams):
-        super().__init__()
-        self.model = StackedMelDecoderV1(params)
-        self.load_model()
-
-    def load_model(self):
-        dados = torch.load(
-            "/home/luis/projetos/SGCTA/modelos_treinados/auto-regressive/pre-train/v1_8l_512dim_32pos_alllang/last.pt",
-            map_location="cpu",
-        )
-        self.model.load_state_dict(dados["model"])
-        self.model.cuda()
-        self.model.eval()
-
-        self.pos = 0
-
-    def prepare_text(self, phon_tokens):
-        diff = 256 - phon_tokens.shape[1]
-        if diff > 0:
-            phon_tokens = torch.concat(
-                [phon_tokens, torch.zeros(1, diff).int().to(phon_tokens.device)], dim=1
-            )
-        elif diff < 0:
-            phon_tokens = torch.concat(
-                [phon_tokens[:, :255], phon_tokens[:, -1:]], dim=1
-            )
-        return phon_tokens
-
-    def forward(self, audio_tokens, text_tokens):
-        if self.pos == 0:
-            text_tokens = self.prepare_text(text_tokens)
-            logits, _ = self.model(audio_tokens, text_tokens, pos=self.pos)
-            self.pos += (audio_tokens.shape[1] // 10) + text_tokens.shape[1]
-        else:
-            logits, _ = self.model(audio_tokens[:, -10:], pos=self.pos)
-            self.pos += 1
-        return logits
-
-    def reset_pos(self):
-        self.pos = 0
-
-    def clear_cache(self):
-        self.reset_pos()
-        self.model.clear_cache()
-
-
-class ConditinedARCodecDecoder(nn.Module):
-    def __init__(self, params: DecoderParams, device="cuda"):
-        super().__init__()
-        self.max_mel_tokens = 256
-        self.model = StackedMelDecoderV2(params)
-        self.model.codec_embeddings.weight = torch.nn.Parameter(
-            torch.cat(
-                (
-                    self.model.codec_embeddings.weight,
-                    torch.randn(2, params.codec_embed_dim),
-                )
-            )
-        )
-        self.load_model(device)
-
-    def load_model(self, device):
-        dados = torch.load(
-            "/home/luis/projetos/SGCTA/modelos_treinados/auto-regressive/finetunning/v2_12l_768dim_32pos_alllang_newcond/models_7001.pt",
-            map_location="cpu",
-        )
-        self.model.load_state_dict(dados["model"])
-        self.model.to(device)
-        self.model.eval()
-
-        self.pos = 0
-
-    def prepare_conditioned(self, c):
-        c += 3
-        if len(c.shape) > 2:
-            c = c[0]
-        c = c.transpose(1, 0).reshape((-1,))
-        mel_len = c.shape[0]
-        c = torch.concat(
-            [
-                torch.tensor(
-                    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1], dtype=torch.int, device=c.device
-                ),
-                c,
-            ]
-        )
-
-        mel_len = c.shape[0]
-        if mel_len // 10 > self.max_mel_tokens:
-            c = c[: self.max_mel_tokens * 10]
-        elif mel_len // 10 < self.max_mel_tokens:
-            diff = self.max_mel_tokens * 10 - mel_len
-            c = torch.concat(
-                [c, torch.zeros((diff,), dtype=torch.int, device=c.device)]
-            )
-
-        c[-10:] = torch.tensor([2, 2, 2, 2, 2, 2, 2, 2, 2, 2])
-
-        return c.unsqueeze(0)
-
-    def prepare_text(self, phon_tokens):
-        diff = 256 - phon_tokens.shape[1]
-        if diff > 0:
-            phon_tokens = torch.concat(
-                [phon_tokens, torch.zeros(1, diff).int().to(phon_tokens.device)], dim=1
-            )
-        return phon_tokens
-
-    def forward(self, audio_tokens, text_tokens, conditioned=None):
-        if self.pos == 0:
-            text_tokens = self.prepare_text(text_tokens)
-            text_tokens = text_tokens.to(audio_tokens.device)
-
-            if conditioned is not None:
-                c = self.prepare_conditioned(conditioned)
-                if c.device != audio_tokens.device:
-                    c = c.to(audio_tokens.device)
-
-                logits, _ = self.model(
-                    audio_tokens, text_tokens, conditioned=c, pos=self.pos
-                )
-                self.pos += (
-                    (audio_tokens.shape[1] // 10)
-                    + text_tokens.shape[1]
-                    + (c.shape[1] // 10)
-                )
-            else:
-                logits, _ = self.model(audio_tokens, text_tokens, pos=self.pos)
-                self.pos += (audio_tokens.shape[1] // 10) + text_tokens.shape[1]
-        else:
-            logits, _ = self.model(audio_tokens[:, -10:], pos=self.pos)
-            self.pos += 1
-        return logits
-
-    def reset_pos(self):
-        self.pos = 0
-
-    def clear_cache(self):
-        self.reset_pos()
-        self.model.clear_cache()
-
-
-class FlattenARCodecDecoder(nn.Module):
-    def __init__(self, params: DecoderParams):
-        super().__init__()
-        self.params = params
-        self.model = FalttenMelDecoderV2(params)
-        self.load_model()
-        self.pos = 0
-
-    def load_model(self):
-        dados = torch.load(
-            "/home/luis/projetos/SGCTA/modelos_treinados/auto-regressive/finetunning/v6_oficial_8_8k_v2_quick_yeslang_full/last.pt",
-            map_location="cpu",
-        )
-        self.model.load_state_dict(dados["model"])
-        self.model.cuda()
-        self.model.eval()
-
-    def prepare_text(self, phon_tokens):
-        diff = 256 - phon_tokens.shape[1]
-        if diff > 0:
-            phon_tokens = torch.concat(
-                [phon_tokens, torch.zeros(1, diff).int().to(phon_tokens.device)], dim=1
-            )
-        elif diff < 0:
-            phon_tokens = torch.concat(
-                [phon_tokens[:, :255], phon_tokens[:, -1:]], dim=1
-            )
-        return phon_tokens
-
-    def forward(self, audio_tokens, text_tokens):
-        if self.pos == 0 or not self.params.use_cache:
-            text_tokens = self.prepare_text(text_tokens)
-            logits = self.model.inference(audio_tokens, text_tokens, pos=0)
-            self.pos += audio_tokens.shape[1] + text_tokens.shape[1]
-        else:
-            logits = self.model.inference(audio_tokens[:, -1:], pos=self.pos)
-            self.pos += 1
-        return logits
-
-    def reset_pos(self):
-        self.pos = 0
-
-    def clear_cache(self):
-        self.reset_pos()
-        self.model.clear_cache()
+from models.armodel.model import DecoderParams, FalttenMelDecoderV2
 
 
 class ConditinedFlattenARCodecDecoder(nn.Module):
@@ -231,7 +35,6 @@ class ConditinedFlattenARCodecDecoder(nn.Module):
         self.pos = 0
 
     def prepare_conditioned(self, c):
-        mel_len = c.shape[1]
         c = torch.concat(
             [
                 torch.tensor([4096 + 3], dtype=torch.int, device=c.device)
@@ -258,11 +61,13 @@ class ConditinedFlattenARCodecDecoder(nn.Module):
             phon_tokens = torch.concat(
                 [
                     phon_tokens,
-                    torch.zeros(phon_tokens.shape[0], diff)
-                    .int()
-                    .to(phon_tokens.device),
+                    torch.zeros(1, diff).int().to(phon_tokens.device),
                 ],
                 dim=1,
+            )
+        elif diff < 0:
+            phon_tokens = torch.concat(
+                [phon_tokens[:, :255], phon_tokens[:, -1:]], dim=1
             )
         return phon_tokens
 
@@ -294,6 +99,3 @@ class ConditinedFlattenARCodecDecoder(nn.Module):
     def clear_cache(self):
         self.reset_pos()
         self.model.clear_cache()
-
-    def clear_batch_from_cache(self, n: int):
-        self.model.clear_batch_from_cache(n)
