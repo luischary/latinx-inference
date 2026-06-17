@@ -37,6 +37,7 @@ This is the working checklist for the `inference` branch. It records known follo
   - Do this conservatively: first build an import/reference map from the `LatinX` runtime entry point, then remove only definitions that are neither imported nor required by checkpoint `state_dict` module names.
   - Preserve classes that are needed only for `torch.load`/`load_state_dict`, nested module construction, config compatibility, or public examples even if simple text search marks them as unused.
   - First low-risk pass completed for HiFi-GAN: removed training-only discriminator modules/losses and training config constants, keeping the inference `Generator` stack and its config.
+  - Second low-risk pass completed for VQ autoencoder: kept the `model_5_params` inference config and removed training-only discriminator/lambda code.
 - [ ] Add a README tutorial.
   - Installation assumptions.
   - Artifact download step.
