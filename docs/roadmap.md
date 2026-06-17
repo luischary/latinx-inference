@@ -84,4 +84,4 @@ This is the working checklist for the `inference` branch. It records known follo
   - `models/g2p/dicts/tokenize_3.json`
   - `models/g2p/dicts/untokenize_3.json`
 - Large checkpoints should not be committed to git. Keep them in Hugging Face Hub and download into the paths defined in `models/latinx/artifacts.py`.
-- The current environment here does not have runtime dependencies such as NumPy/PyTorch installed, so validation so far was syntax/import-structure oriented, not real inference.
+- Full dependencies and CPU validation are available in the temporary venv `/tmp/latinx-inference-venv` during this cleanup session. The pruned stack passed import-only, model-loading, and a minimal PT-BR CPU inference run that wrote a WAV file.

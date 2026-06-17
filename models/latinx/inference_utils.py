@@ -1,3 +1,4 @@
+from contextlib import nullcontext
 from pathlib import Path
 import math
 import logging
@@ -70,9 +71,14 @@ def run_generation(
     indices_finalizados = []
     batch_size = phons.shape[0]
     tokens_gerados = torch.ones((batch_size, 1), dtype=torch.int, device=device)
+    def maybe_autocast():
+        if str(device).startswith("cuda"):
+            return torch.autocast(device_type="cuda", dtype=torch.float16)
+        return nullcontext()
+
     for idx in tqdm(range((8192 - 256) // 2)):
         with torch.no_grad():
-            with torch.autocast(device_type="cuda", dtype=torch.float16):
+            with maybe_autocast():
                 logits = mel_generator(
                     tokens_gerados,
                     phons,
