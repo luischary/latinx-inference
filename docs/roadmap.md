@@ -20,8 +20,8 @@ This is the working checklist for the `inference` branch. It records known follo
   - Runtime loaders now download/cache missing artifacts automatically and load direct state dicts.
 - [x] Verify the end-to-end inference path locally after dependencies and artifacts are available.
   - Luis validated the minimal PT-BR inference path locally.
-  - Multilingual/batched inference was also tested after adding seeded generation and quieting optional debug output.
-  - Remaining validation before release: one conditional-audio generation path plus a final clean-room run from the README commands.
+  - Multilingual/batched inference was tested after adding seeded generation and quieting optional debug output.
+  - Conditional-audio inference was tested with a generated reference WAV.
 
 ## P1 — Repository quality and release readiness
 
@@ -40,18 +40,20 @@ This is the working checklist for the `inference` branch. It records known follo
   - Second low-risk pass completed for VQ autoencoder: kept the `model_5_params` inference config and removed training-only discriminator/lambda code.
   - Third low-risk pass completed for VQ codebooks: kept only the `ProjectionCodebook` used by `VQAutoEncoder` and removed unused experimental codebook variants.
   - Fourth pass completed for the AR decoder: kept only the `ConditinedFlattenARCodecDecoder` runtime wrapper and the `FalttenMelDecoderV2` inference architecture required by the public checkpoint.
-- [ ] Add a README tutorial.
+- [x] Add a README tutorial.
   - Installation assumptions.
-  - Artifact download step.
-  - Minimal Python API example.
+  - Automatic artifact resolution note.
+  - Minimal CLI example.
   - Conditional audio example.
   - Output tensor/audio format expectations.
-- [ ] Add license terms for research-only use.
-  - Decide whether to use an existing license with an additional research-only notice, or a custom research license.
-  - Make model artifact license and code license consistent.
-- [ ] Add links to demo and paper.
-  - Demo link placeholder until the public demo URL is stable.
-  - Paper/arXiv link placeholder until arXiv page is live.
+- [x] Add license terms for research/non-commercial use.
+  - The repository is licensed under CC BY-NC 4.0 to match the model weights.
+  - The README includes an ethical-use disclaimer for reference-audio conditioning and voice cloning.
+- [x] Add paper citation.
+  - Uses the current public arXiv version: https://arxiv.org/abs/2509.05863.
+  - BRACIS is intentionally not mentioned until the public venue version is available.
+- [x] Add Hugging Face model-card draft.
+  - `docs/model-card.md` is ready to adapt/copy into the model repository README.
 - [ ] Audit remaining absolute paths and historical checkpoint references.
   - Runtime paths are centralized in `models/latinx/artifacts.py`, but some commented references remain as history.
   - Replace old absolute paths with documentation notes or remove them.

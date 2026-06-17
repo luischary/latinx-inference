@@ -101,3 +101,4 @@ Removed files were training notebooks/scripts, unused model variants, raw dictio
 - Keep README commands in sync with the validated install/runtime flow.
 - Replace or document any remaining historical absolute paths outside the active runtime path.
 - Add more automated tests when a lightweight fixture or mock artifact flow is available.
+- See `docs/validation.md` for smoke tests, release checks, and recent validation evidence.
