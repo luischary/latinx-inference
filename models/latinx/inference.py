@@ -60,7 +60,7 @@ def load_mel_generator(device: torch.device):
     decoder_params = DecoderParams(
         **{
             "codec_embed_dim": 1024,
-            "pos_embed_dim": 16,  # deixa dois tercos pelo menos para o codec
+            "pos_embed_dim": 16,
             "embed_dim": 1024,
             "hidden_size": 1024 * 4,
             "text_embed_size": 1024,
@@ -118,7 +118,6 @@ class LatinX:
     ):
         self.device = device
 
-        # Carregar modelos
         self.g2p_model = load_g2p(device=self.device)
 
         self.ar_decoder = load_mel_generator(self.device)
@@ -130,18 +129,15 @@ class LatinX:
         self.phoneme_tokenizer = load_phoneme_tokenizer()
 
     def generate(self, texts, langs, cond_audio_path: str = None):
-        # prepara os textos
         phons = prepare_texts(texts, langs, self.g2p_model, self.phoneme_tokenizer).to(
             self.device
         )
         batch_size = phons.shape[0]
 
-        # prepara o condicional
         if cond_audio_path is not None:
             cond_tokens = make_cond_from_file(
                 cond_audio_path, self.vqvae, self.device, limit=False
             )
-            # faz a dimensao de batch do condicional
             if len(cond_tokens.shape) == 1:
                 cond_tokens = cond_tokens.unsqueeze(0)
             cond_tokens = cond_tokens.repeat(batch_size, 1)
@@ -149,7 +145,6 @@ class LatinX:
         else:
             cond_tokens = None
 
-        # agora gera os tokens de mel
         generated_mel_tokens = run_generation(
             self.ar_decoder,
             cond_tokens,
@@ -160,7 +155,6 @@ class LatinX:
             repetition_window_size=240,
             repetition_max_r=10,
         )
-        # e por fim gera o audio
         audios = finaliza_processamento(
             gerados=generated_mel_tokens,
             audio_decoder=self.vqvae,

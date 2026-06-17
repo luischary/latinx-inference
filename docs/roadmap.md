@@ -4,9 +4,9 @@ This is the working checklist for the `inference` branch. It records known follo
 
 ## P0 — Required before a usable public inference release
 
-- [ ] Finalize `requirements.txt`.
-  - Luis will test version combinations locally, especially PyTorch/Torchaudio/CUDA compatibility.
-  - After the working stack is known, reduce requirements to the minimum inference surface rather than the original training environment.
+- [x] Finalize `requirements.txt`.
+  - Luis validated the working inference stack locally on branch `requirements_valido`.
+  - The current pre-release branch keeps the validated runtime pins and isolates optional Flash Attention installation from the base requirements.
 - [x] Upload the large model artifacts to Hugging Face Hub.
   - Repo: `LuisChary/LatinX-TTS`.
   - Flat artifact names confirmed by Luis:
@@ -18,10 +18,10 @@ This is the working checklist for the `inference` branch. It records known follo
   - `models/latinx/artifacts.py` centralizes the repo id, filenames, env overrides, and `huggingface_hub.hf_hub_download` calls.
   - `scripts/download_artifacts.py --check-only` validates the flat Hub layout without downloading large weights.
   - Runtime loaders now download/cache missing artifacts automatically and load direct state dicts.
-- [ ] Verify the end-to-end inference path locally after dependencies and artifacts are available.
-  - Instantiate `LatinX`.
-  - Test at least one short text per supported language if possible: `pt`, `en`, `es`, `it`, `fr`, `ro`.
-  - Test one conditional-audio generation path.
+- [x] Verify the end-to-end inference path locally after dependencies and artifacts are available.
+  - Luis validated the minimal PT-BR inference path locally.
+  - Multilingual/batched inference was also tested after adding seeded generation and quieting optional debug output.
+  - Remaining validation before release: one conditional-audio generation path plus a final clean-room run from the README commands.
 
 ## P1 — Repository quality and release readiness
 
@@ -32,6 +32,10 @@ This is the working checklist for the `inference` branch. It records known follo
     - `models/hifi/configs.py`
     - `models/vqautoencoder/configs.py`
   - Keep only comments that explain current behavior or important model choices.
+- [ ] Prune unused PyTorch module declarations from the inference surface.
+  - The vendored `src/charylumodels` tree and model declaration files may contain classes/functions copied from the broader training library but not needed by LatinX inference.
+  - Do this conservatively: first build an import/reference map from the `LatinX` runtime entry point, then remove only definitions that are neither imported nor required by checkpoint `state_dict` module names.
+  - Preserve classes that are needed only for `torch.load`/`load_state_dict`, nested module construction, config compatibility, or public examples even if simple text search marks them as unused.
 - [ ] Add a README tutorial.
   - Installation assumptions.
   - Artifact download step.

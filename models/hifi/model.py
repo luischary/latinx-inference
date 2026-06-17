@@ -97,9 +97,6 @@ class MRFSubBlock(nn.Module):
         )
         self.convs_2.apply(init_weights)
 
-        # invencao minha
-        # self.norm = nn.LayerNorm(n_channels)
-
     def forward(self, x):
         for c1, c2 in zip(self.convs_1, self.convs_2):
             xt = self.activation(x)
@@ -107,8 +104,6 @@ class MRFSubBlock(nn.Module):
             xt = self.activation(xt)
             xt = c2(xt)
             x = x + xt
-            # invencao minha
-            # x = x + self.norm(xt.transpose(-1, -2)).transpose(-1, -2)
         return x
 
 
@@ -200,7 +195,6 @@ class Generator(nn.Module):
         self.last_conv.apply(init_weights)
 
     def forward(self, x):
-        # shape do mel
         BATCH, MELS, LEN = x.shape
         x = self.input_conv(x)
 
@@ -211,7 +205,6 @@ class Generator(nn.Module):
         x = self.last_conv(x)
         x = nn.functional.tanh(x)
 
-        # trunca pq ele pode ter gerado um pouco mais do que deveria (conta do mel)
         limite = (LEN - 1) * 128
         x = x[:, :, :limite]
         return x
@@ -258,7 +251,6 @@ class PeriodDiscriminator(nn.Module):
             divisao = t // self.period
             sobra = t - divisao * self.period
             n_pad = self.period - sobra
-            # n_pad = t % self.period
             x = nn.functional.pad(x, (0, n_pad), value=0)
             t = t + n_pad
         x = x.view(b, c, t // self.period, self.period)
@@ -370,19 +362,6 @@ def feature_loss(fmap_r, fmap_g):
             loss += torch.mean(torch.abs(rl - gl))
 
     return loss
-
-
-# def feature_loss(fmap_r, fmap_g):
-#     loss = 0
-#     contagem = 0
-#     for dr, dg in zip(fmap_r, fmap_g):
-#         for rl, gl in zip(dr, dg):
-#             loss += torch.mean(torch.abs(rl - gl))
-#             contagem += 1
-
-#     return loss / contagem
-
-
 def discriminator_loss(disc_real_outputs, disc_generated_outputs):
     loss = 0
     r_losses = []

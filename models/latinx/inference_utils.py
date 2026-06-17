@@ -16,7 +16,6 @@ def prepare_texts(texts, langs, g2p_model, tokenizer):
     for t, l in zip(texts, langs):
         t = converte_numeros_texto(t, l)
         f = g2p_model.predict_batch_of_texts([t], [l])
-        # tokenized = tokenizer.tokenize(" suə ˈpeyʃə ˈdoydə, ˈtʃi ˈãmʊ")
         tokenized = tokenizer.tokenize(f"<LANG_{l.upper()}>" + f[0])
         t = torch.tensor(tokenized)
         diff = 256 - t.shape[0]
@@ -93,18 +92,13 @@ def run_generation(
                 algum_terminou = False
                 for i in range(novos_tokens.shape[0]):
                     if novos_tokens[i, 0] == 2:
-                        # guarda o finalizado
                         finalizados.append(tokens_gerados[i])
                         indices_finalizados.append(i)
-                        # agora remove esse batch de tudo
-                        # do cache
                         mel_generator.clear_batch_from_cache(i)
-                        # dos que estao gerando
                         tokens_gerados = torch.concat(
                             [tokens_gerados[:i], tokens_gerados[i + 1 :]],
                             dim=0,
                         )
-                        # dos tokens gerados
                         novos_tokens = torch.concat(
                             [novos_tokens[:i], novos_tokens[i + 1 :]],
                             dim=0,
@@ -115,17 +109,15 @@ def run_generation(
             tokens_gerados = torch.concat(
                 [tokens_gerados, novos_tokens.to(device)], dim=1
             )
-        # print(tokens_gerados)
         if len(finalizados) == batch_size:
             break
-    # se ainda tinha alguem gerando coloca como finalizado
+
     while len(finalizados) < batch_size:
         finalizados.append(tokens_gerados[0])
         tokens_gerados = tokens_gerados[1:]
         indices_finalizados.append(0)
-    # print(encoded_indices)
     mel_generator.clear_cache()
-    # ordena os finalizados para deixar na ordem original
+
     indices_originais = [i for i in range(batch_size)]
     lista_indices_desordenada = []
     for idx in indices_finalizados:
@@ -143,34 +135,28 @@ def finaliza_processamento(
     audios_gerados = []
 
     for finalizado_idx, finalizado in enumerate(gerados):
-        # agora a gente tem que transformar essa parada em imagem pra ver qualequeeh
-        tokens_imagem = finalizado[1:]  # tira o primeiro que eh o BOS
-        # remove padding, eos, e bos
+        tokens_imagem = finalizado[1:]
         tokens_imagem -= 3
         while any(tokens_imagem < 0):
             tokens_imagem = tokens_imagem[:-1]
-        # o shape precisa ser multiplo de 20
         tamanho_multiplo = math.floor(tokens_imagem.shape[0] / 20) * 20
         tokens_imagem_m = tokens_imagem[:tamanho_multiplo]
 
-        # reshapa a parada
         tokens_imagem_m = tokens_imagem_m.reshape((-1, 20)).transpose(1, 0)
 
-        # agora precisa transformar em imagem bonita
         try:
             with torch.no_grad():
                 imagem = audio_decoder.decode(tokens_imagem_m.unsqueeze(0))
-        except Exception as e:
-            print(e)
-            print(tokens_imagem_m)
-            break
+        except Exception as exc:
+            raise RuntimeError(
+                "Failed to decode generated acoustic tokens with the VQ autoencoder."
+            ) from exc
 
         imagem = imagem / max(
             imagem.max().detach().cpu().item(),
             -1 * imagem.min().detach().cpu().item(),
         )
 
-        # faz o original para o pos processamento ficar mais adequado
         if finalizado_idx == 0 and tokens_originais is not None:
             original = tokens_originais[0].clone()
             if original[0] == 4096 + 3:
@@ -188,7 +174,6 @@ def finaliza_processamento(
                 -1 * imagem_og.min().detach().cpu().item(),
             )
 
-        # por ultimo vamos gerar os audios
         try:
             with torch.no_grad():
                 audio_gerado = hifi_model(imagem.squeeze().unsqueeze(0))
@@ -197,10 +182,7 @@ def finaliza_processamento(
                     audio_gerado = post_process_generated(audio_gerado, audio_original)
 
             audios_gerados.append(audio_gerado.detach().cpu().squeeze().unsqueeze(0))
-        except Exception as e:
-            print(e)
-            print(imagem)
-            print(imagem.shape)
-            break
+        except Exception as exc:
+            raise RuntimeError("Failed to synthesize waveform with HiFi-GAN.") from exc
 
     return audios_gerados

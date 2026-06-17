@@ -75,9 +75,6 @@ class ConditinedARCodecDecoder(nn.Module):
 
     def load_model(self, device):
         dados = torch.load(
-            # "/home/luis/projetos/SGCTA/modelos_treinados/auto-regressive/finetunning/v1_8l_512dim_32pos_alllang/models_2001.pt",
-            # "/home/luis/projetos/SGCTA/modelos_treinados/auto-regressive/finetunning/v1_8l_512dim_32pos_alllang/last.pt",
-            # "/home/luis/projetos/SGCTA/modelos_treinados/auto-regressive/finetunning/v2_12l_768dim_32pos_alllang/models_3001.pt",
             "/home/luis/projetos/SGCTA/modelos_treinados/auto-regressive/finetunning/v2_12l_768dim_32pos_alllang_newcond/models_7001.pt",
             map_location="cpu",
         )
@@ -89,13 +86,10 @@ class ConditinedARCodecDecoder(nn.Module):
 
     def prepare_conditioned(self, c):
         c += 3
-        # para poder adicionar BOS E EOS o vetor precisa ser flat ja
-        if len(c.shape) > 2:  # se estiver com a dimensao de batch tira
+        if len(c.shape) > 2:
             c = c[0]
         c = c.transpose(1, 0).reshape((-1,))
         mel_len = c.shape[0]
-        # adiciona BOS
-        # sao 10 pq o decoder trabalha em multiplos de 10
         c = torch.concat(
             [
                 torch.tensor(
@@ -105,19 +99,15 @@ class ConditinedARCodecDecoder(nn.Module):
             ]
         )
 
-        # agora arruma o tamanho dele
         mel_len = c.shape[0]
-        # regra de truncamento
         if mel_len // 10 > self.max_mel_tokens:
             c = c[: self.max_mel_tokens * 10]
         elif mel_len // 10 < self.max_mel_tokens:
-            # adiciona o padding
             diff = self.max_mel_tokens * 10 - mel_len
             c = torch.concat(
                 [c, torch.zeros((diff,), dtype=torch.int, device=c.device)]
             )
 
-        # adiciona o EOS
         c[-10:] = torch.tensor([2, 2, 2, 2, 2, 2, 2, 2, 2, 2])
 
         return c.unsqueeze(0)
@@ -167,26 +157,13 @@ class ConditinedARCodecDecoder(nn.Module):
 class FlattenARCodecDecoder(nn.Module):
     def __init__(self, params: DecoderParams):
         super().__init__()
-        # self.model = FalttenMelDecoder(params)
         self.params = params
         self.model = FalttenMelDecoderV2(params)
-
-        # so para o teste com os pesos do conditioning
-        # self.model.codec_embeddings.weight = torch.nn.Parameter(
-        #     torch.cat(
-        #         (
-        #             self.model.codec_embeddings.weight,
-        #             torch.randn(2, params.codec_embed_dim),
-        #         )
-        #     )
-        # )
         self.load_model()
         self.pos = 0
 
     def load_model(self):
         dados = torch.load(
-            # "/home/luis/projetos/SGCTA/modelos_treinados/auto-regressive/pre-train/v6_oficial_7_8k/last.pt",
-            # "/home/luis/projetos/SGCTA/modelos_treinados/auto-regressive/pre-train/v6_oficial_8_8k_2/last.pt",
             "/home/luis/projetos/SGCTA/modelos_treinados/auto-regressive/finetunning/v6_oficial_8_8k_v2_quick_yeslang_full/last.pt",
             map_location="cpu",
         )
@@ -228,7 +205,6 @@ class ConditinedFlattenARCodecDecoder(nn.Module):
     def __init__(self, params: DecoderParams, device="cuda"):
         super().__init__()
         self.max_mel_tokens = (8192 - 256) // 2
-        # self.model = FalttenMelDecoder(params)
         self.model = FalttenMelDecoderV2(params)
         self.model.codec_embeddings.weight = torch.nn.Parameter(
             torch.cat(
@@ -255,14 +231,7 @@ class ConditinedFlattenARCodecDecoder(nn.Module):
         self.pos = 0
 
     def prepare_conditioned(self, c):
-        # c += 3
-        # para poder adicionar BOS E EOS o vetor precisa ser flat ja
-        # if len(c.shape) > 1:  # se estiver com a dimensao de batch tira
-        #     c = c[0]
-        # c = c.transpose(1, 0).reshape((-1,))
         mel_len = c.shape[1]
-        # adiciona BOS
-        # sao 10 pq o decoder trabalha em multiplos de 10
         c = torch.concat(
             [
                 torch.tensor([4096 + 3], dtype=torch.int, device=c.device)
@@ -276,22 +245,10 @@ class ConditinedFlattenARCodecDecoder(nn.Module):
             dim=1,
         )
 
-        # agora arruma o tamanho dele
         mel_len = c.shape[1]
-        # regra de truncamento
         if mel_len > self.max_mel_tokens:
             c = c[:, : self.max_mel_tokens]
-            c[:, -1] = 4096 + 3 + 1  # garante que tem o final
-        # elif mel_len < self.max_mel_tokens:
-        #     # adiciona o padding
-        #     diff = self.max_mel_tokens - mel_len
-        #     c = torch.concat(
-        #         [
-        #             c,
-        #             torch.zeros((c.shape[0], diff), dtype=torch.int, device=c.device),
-        #         ],
-        #         dim=1,
-        #     )
+            c[:, -1] = 4096 + 3 + 1
 
         return c
 
