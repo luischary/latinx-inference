@@ -208,7 +208,6 @@ class FalttenMelDecoderV2(nn.Module):
 
         # se tiver audio para servir de condicionamento
         if conditioned is not None:
-            # c = self.prepare_conditioned(conditioned, x_.device) # NAO USA DURANTE O TREINAMENTO
             c = self.prepare_audio(conditioned, is_cond=True)
             self.cond_len = c.shape[1]
             x_ = torch.concat([c, x_], dim=1)

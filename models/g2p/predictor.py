@@ -304,7 +304,7 @@ class Charylu_G2P(torch.nn.Module):
         change_pairs = cached_words + original_pairs
         change_phones = cached_phones + phones
 
-        # TODO melhorar isso aqui
+        # Preserve original sentence order while applying the cached word-level predictions.
         for i in range(len(texts)):
             texts[i] = texts[i].lower()
             lang = langs[i]

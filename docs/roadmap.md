@@ -25,13 +25,8 @@ This is the working checklist for the `inference` branch. It records known follo
 
 ## P1 — Repository quality and release readiness
 
-- [ ] Remove commented-out historical code paths.
-  - Priority files spotted during cleanup:
-    - `models/latinx/inference.py`
-    - `models/armodel/inference.py`
-    - `models/hifi/configs.py`
-    - `models/vqautoencoder/configs.py`
-  - Keep only comments that explain current behavior or important model choices.
+- [x] Remove commented-out historical code paths.
+  - Final audit pass removed stale debug comments, local demo blocks, and historical absolute-path examples while keeping comments that explain current inference behavior or checkpoint compatibility.
 - [ ] Prune unused PyTorch module declarations from the inference surface.
   - The vendored `src/charylumodels` tree and model declaration files may contain classes/functions copied from the broader training library but not needed by LatinX inference.
   - Do this conservatively: first build an import/reference map from the `LatinX` runtime entry point, then remove only definitions that are neither imported nor required by checkpoint `state_dict` module names.
@@ -54,9 +49,9 @@ This is the working checklist for the `inference` branch. It records known follo
   - BRACIS is intentionally not mentioned until the public venue version is available.
 - [x] Add Hugging Face model-card draft.
   - `docs/model-card.md` is ready to adapt/copy into the model repository README.
-- [ ] Audit remaining absolute paths and historical checkpoint references.
-  - Runtime paths are centralized in `models/latinx/artifacts.py`, but some commented references remain as history.
-  - Replace old absolute paths with documentation notes or remove them.
+- [x] Audit remaining absolute paths and historical checkpoint references.
+  - Runtime paths are centralized in `models/latinx/artifacts.py`.
+  - Legacy checkpoint paths are kept only as explicit fallback metadata in `models/latinx/artifacts.py` and `docs/artifact-map.md`.
 
 ## P2 — Polish / after the first usable release
 
@@ -86,4 +81,4 @@ This is the working checklist for the `inference` branch. It records known follo
   - `models/g2p/dicts/tokenize_3.json`
   - `models/g2p/dicts/untokenize_3.json`
 - Large checkpoints should not be committed to git. Keep them in Hugging Face Hub and download into the paths defined in `models/latinx/artifacts.py`.
-- Full dependencies and CPU validation are available in the temporary venv `/tmp/latinx-inference-venv` during this cleanup session. The pruned stack passed import-only, model-loading, and a minimal PT-BR CPU inference run that wrote a WAV file.
+- Full dependencies and CPU validation are available in the temporary venv `/tmp/latinx-inference-venv` during this cleanup session. The pruned stack passed import-only, model-loading, minimal PT-BR CPU inference, short PT/EN batched inference, and conditional-audio inference using a generated reference WAV.

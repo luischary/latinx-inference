@@ -104,21 +104,3 @@ def numero_a_palabras(numero):
         i += 1
 
     return ", ".join(reversed(partes))
-
-
-# Pruebas de la función
-# print(numero_a_palabras(0))  # cero
-# print(numero_a_palabras(7))  # siete
-# print(numero_a_palabras(15))  # quince
-# print(numero_a_palabras(123))  # ciento veintitrés
-# print(numero_a_palabras(1000))  # mil
-# print(numero_a_palabras(1250))  # mil doscientos cincuenta
-# print(numero_a_palabras(1800))  # mil ochocientos
-# print(numero_a_palabras(1000000))  # un millón
-# print(
-#     numero_a_palabras(123456789)
-# )  # ciento veintitrés millones, cuatrocientos cincuenta y seis mil, setecientos ochenta y nueve
-# print(numero_a_palabras(1_000_000_000_000))  # un billón
-# print(
-#     numero_a_palabras(-9876543210)
-# )  # menos nueve mil ochocientos setenta y seis millones, quinientos cuarenta y tres mil, doscientos diez

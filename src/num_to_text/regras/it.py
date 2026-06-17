@@ -105,21 +105,3 @@ def numero_in_parole(numero):
         i += 1
 
     return ", ".join(reversed(parti))
-
-
-# # Test della funzione
-# print(numero_in_parole(0))  # zero
-# print(numero_in_parole(7))  # sette
-# print(numero_in_parole(15))  # quindici
-# print(numero_in_parole(123))  # centoventitré
-# print(numero_in_parole(1000))  # mille
-# print(numero_in_parole(1250))  # mille duecentocinquanta
-# print(numero_in_parole(1800))  # milleottocento
-# print(numero_in_parole(1000000))  # un milione
-# print(
-#     numero_in_parole(123456789)
-# )  # centoventitré milioni, quattrocentocinquantaseimila, settecentottantanove
-# print(numero_in_parole(1_000_000_000_000))  # un bilione
-# print(
-#     numero_in_parole(-9876543210)
-# )  # meno nove miliardi, ottocentosettantasei milioni, cinquecentoquarantatremila, duecentodieci

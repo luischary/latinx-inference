@@ -157,11 +157,3 @@ def numar_in_cuvinte(numar):
 
     # Reverte a ordem pois o último bloco processado é o mais significativo
     return ", ".join(reversed(parti_text)).strip()
-
-
-# Testando a função
-# print(numar_in_cuvinte(1000))  # mil
-# print(numar_in_cuvinte(1250))  # mil duzentos e cinquenta
-# print(numar_in_cuvinte(1800))  # mil e oitocentos
-# print(numar_in_cuvinte(2000000))  # dois milhões
-# print(numar_in_cuvinte(3000000000))  # três bilhões

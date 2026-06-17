@@ -98,21 +98,3 @@ def nombre_en_mots(nombre):
         i += 1
 
     return ", ".join(reversed(parties))
-
-
-# Tests de la fonction
-# print(nombre_en_mots(0))  # zéro
-# print(nombre_en_mots(7))  # sept
-# print(nombre_en_mots(15))  # quinze
-# print(nombre_en_mots(123))  # cent vingt-trois
-# print(nombre_en_mots(1000))  # mille
-# print(nombre_en_mots(1250))  # mille deux cent cinquante
-# print(nombre_en_mots(1800))  # mille huit cents
-# print(nombre_en_mots(1000000))  # un million
-# print(
-#     nombre_en_mots(123456789)
-# )  # cent vingt-trois millions, quatre cent cinquante-six mille, sept cent quatre-vingt-neuf
-# print(nombre_en_mots(1_000_000_000_000))  # un billion
-# print(
-#     nombre_en_mots(-9876543210)
-# )  # moins neuf milliards, huit cent soixante-seize millions, cinq cent quarante-trois mille, deux cent dix
