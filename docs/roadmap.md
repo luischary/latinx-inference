@@ -36,6 +36,7 @@ This is the working checklist for the `inference` branch. It records known follo
   - The vendored `src/charylumodels` tree and model declaration files may contain classes/functions copied from the broader training library but not needed by LatinX inference.
   - Do this conservatively: first build an import/reference map from the `LatinX` runtime entry point, then remove only definitions that are neither imported nor required by checkpoint `state_dict` module names.
   - Preserve classes that are needed only for `torch.load`/`load_state_dict`, nested module construction, config compatibility, or public examples even if simple text search marks them as unused.
+  - First low-risk pass completed for HiFi-GAN: removed training-only discriminator modules/losses and training config constants, keeping the inference `Generator` stack and its config.
 - [ ] Add a README tutorial.
   - Installation assumptions.
   - Artifact download step.

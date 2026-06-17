@@ -1,6 +1,5 @@
 from typing import List
 
-import torch
 import torch.nn as nn
 from torch.nn.utils import weight_norm
 
@@ -195,7 +194,7 @@ class Generator(nn.Module):
         self.last_conv.apply(init_weights)
 
     def forward(self, x):
-        BATCH, MELS, LEN = x.shape
+        _, _, length = x.shape
         x = self.input_conv(x)
 
         for l in self.layers:
@@ -205,183 +204,6 @@ class Generator(nn.Module):
         x = self.last_conv(x)
         x = nn.functional.tanh(x)
 
-        limite = (LEN - 1) * 128
+        limite = (length - 1) * 128
         x = x[:, :, :limite]
         return x
-
-
-class PeriodDiscriminator(nn.Module):
-    def __init__(self, configs: dict):
-        super().__init__()
-
-        self.period = configs["period"]
-
-        self.convs = nn.ModuleList()
-        last_out_channels = 1
-        for i in range(configs["n_layers"]):
-            self.convs.append(
-                weight_norm(
-                    nn.Conv2d(
-                        last_out_channels,
-                        configs["channels"][i],
-                        (configs["kernels"][i], 1),
-                        (configs["strides"][i], 1),
-                        (configs["paddings"][i], 0),
-                    )
-                )
-            )
-
-            last_out_channels = configs["channels"][i]
-
-        self.conv_post = weight_norm(
-            nn.Conv2d(
-                in_channels=last_out_channels,
-                out_channels=1,
-                kernel_size=(5, 1),
-                stride=1,
-                padding=(2, 0),
-            )
-        )
-
-    def forward(self, x):
-        fmap = []
-
-        b, c, t = x.shape
-        if t % self.period != 0:  # precisa fazer um paddingzinho
-            divisao = t // self.period
-            sobra = t - divisao * self.period
-            n_pad = self.period - sobra
-            x = nn.functional.pad(x, (0, n_pad), value=0)
-            t = t + n_pad
-        x = x.view(b, c, t // self.period, self.period)
-
-        for l in self.convs:
-            x = l(x)
-            x = nn.functional.silu(x)
-            fmap.append(x)
-        x = self.conv_post(x)
-        fmap.append(x)
-        x = torch.flatten(x, 1, -1)
-
-        return x, fmap
-
-
-class MultiPeriodDiscriminator(nn.Module):
-    def __init__(self, configs: List[dict]):
-        super().__init__()
-
-        self.discriminators = nn.ModuleList([PeriodDiscriminator(c) for c in configs])
-
-    def forward(self, y, y_hat):
-        d_hat = []
-        d_real = []
-
-        fmap_hat = []
-        fmap_real = []
-
-        for d in self.discriminators:
-            disc_real, features_real = d(y)
-            disc_hat, features_hat = d(y_hat)
-
-            d_hat.append(disc_hat)
-            d_real.append(disc_real)
-
-            fmap_hat.append(features_hat)
-            fmap_real.append(features_real)
-
-        return d_real, d_hat, fmap_real, fmap_hat
-
-
-class AudioWaveDiscriminator(torch.nn.Module):
-    def __init__(self):
-        super().__init__()
-        self.convs = nn.ModuleList(
-            [
-                weight_norm(nn.Conv1d(1, 128, 15, 1, padding=7)),
-                weight_norm(nn.Conv1d(128, 128, 41, 2, groups=4, padding=20)),
-                weight_norm(nn.Conv1d(128, 256, 41, 2, groups=16, padding=20)),
-                weight_norm(nn.Conv1d(256, 512, 41, 4, groups=16, padding=20)),
-                weight_norm(nn.Conv1d(512, 1024, 41, 4, groups=16, padding=20)),
-                weight_norm(nn.Conv1d(1024, 1024, 41, 1, groups=16, padding=20)),
-                weight_norm(nn.Conv1d(1024, 1024, 5, 1, padding=2)),
-            ]
-        )
-        self.conv_post = weight_norm(nn.Conv1d(1024, 1, 3, 1, padding=1))
-
-    def forward(self, x):
-        fmap = []
-        for l in self.convs:
-            x = l(x)
-            x = nn.functional.silu(x)
-            fmap.append(x)
-        x = self.conv_post(x)
-        fmap.append(x)
-        x = torch.flatten(x, 1, -1)
-
-        return x, fmap
-
-
-class MultiScaleDiscriminator(torch.nn.Module):
-    def __init__(self):
-        super(MultiScaleDiscriminator, self).__init__()
-        self.discriminators = nn.ModuleList(
-            [
-                AudioWaveDiscriminator(),
-                AudioWaveDiscriminator(),
-                AudioWaveDiscriminator(),
-            ]
-        )
-        self.meanpools = nn.ModuleList(
-            [nn.AvgPool1d(4, 2, padding=2), nn.AvgPool1d(4, 2, padding=2)]
-        )
-
-    def forward(self, y, y_hat):
-        d_hat = []
-        d_real = []
-
-        fmap_hat = []
-        fmap_real = []
-        for i, d in enumerate(self.discriminators):
-            if i != 0:
-                y = self.meanpools[i - 1](y)
-                y_hat = self.meanpools[i - 1](y_hat)
-            disc_real, features_real = d(y)
-            disc_hat, features_hat = d(y_hat)
-            d_hat.append(disc_hat)
-            d_real.append(disc_real)
-            fmap_hat.append(features_hat)
-            fmap_real.append(features_real)
-
-        return d_real, d_hat, fmap_real, fmap_hat
-
-
-def feature_loss(fmap_r, fmap_g):
-    loss = 0
-    for dr, dg in zip(fmap_r, fmap_g):
-        for rl, gl in zip(dr, dg):
-            loss += torch.mean(torch.abs(rl - gl))
-
-    return loss
-def discriminator_loss(disc_real_outputs, disc_generated_outputs):
-    loss = 0
-    r_losses = []
-    g_losses = []
-    for dr, dg in zip(disc_real_outputs, disc_generated_outputs):
-        r_loss = torch.mean((1 - dr) ** 2)
-        g_loss = torch.mean(dg**2)
-        loss += r_loss + g_loss
-        r_losses.append(r_loss.item())
-        g_losses.append(g_loss.item())
-
-    return loss, r_losses, g_losses
-
-
-def generator_loss(disc_outputs):
-    loss = 0
-    gen_losses = []
-    for dg in disc_outputs:
-        l = torch.mean((1 - dg) ** 2)
-        gen_losses.append(l)
-        loss += l
-
-    return loss, gen_losses
