@@ -17,6 +17,10 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
+from models.latinx.platform_utils import setup_windows_ffmpeg_dlls  # noqa: E402
+
+setup_windows_ffmpeg_dlls()
+
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)

@@ -35,6 +35,38 @@ Download all runtime artifacts into the Hugging Face cache:
 python scripts/download_artifacts.py
 ```
 
+## Runtime compatibility notes
+
+Observed Python compatibility: 3.10, 3.11, 3.12, and 3.13.
+
+Observed environment evidence:
+
+| Environment | Status | Notes |
+|---|---|---|
+| Linux CPU, Python 3.13, current repo requirements | OK | Validated by maintainer smoke tests and minimal PT-BR inference. |
+| Windows CPU, Python 3.10–3.13 range observed | OK | Clean notebook test reached inference and exposed only the audio-saving dependency issue below. |
+| Windows NVIDIA GPU | OK with manual Torch/CUDA install | Install `torch`, `torchaudio`, and `torchvision` from the official PyTorch selector for the local driver/CUDA combination before installing the remaining requirements. |
+| Windows audio saving with TorchCodec/Torchaudio | Requires FFmpeg full/shared | Static/`essentials` FFmpeg builds may fail with `torchcodec_core*.dll` load errors. |
+
+These are observed validation points, not a guarantee for every CUDA driver, GPU, or package-manager combination.
+
+## Windows FFmpeg/TorchCodec troubleshooting
+
+If Windows inference reaches the audio-saving stage and fails with an error like:
+
+```text
+OSError: Could not load ... torchcodec_core4.dll
+```
+
+install the FFmpeg **Release Full Shared** build, such as `ffmpeg-release-full-shared.7z` from Gyan.dev, and point `FFMPEG_SHARED_PATH` to the extracted `bin` directory:
+
+```bat
+set FFMPEG_SHARED_PATH=C:\ffmpeg_shared\bin
+python scripts\run_inference.py --text "Olá, este é um teste curto." --lang pt --output-dir inference_outputs
+```
+
+The runtime calls `setup_windows_ffmpeg_dlls()` before importing TorchCodec/Torchaudio-sensitive modules. It checks `FFMPEG_SHARED_PATH`, `C:\ffmpeg\bin`, `C:\ffmpeg_shared\bin`, and `%USERPROFILE%\ffmpeg\bin`.
+
 ## Smoke tests
 
 Verify imports only:
@@ -62,7 +94,7 @@ Minimal PT-BR generation:
 
 ```bash
 python scripts/run_inference.py \
-  --text "Olá, isso é um teste." \
+  --text "Olá, este é um teste curto de síntese de fala." \
   --lang pt \
   --output-dir inference_outputs \
   --seed 123
@@ -125,7 +157,7 @@ python -m py_compile $(git ls-files '*.py')
 python scripts/download_artifacts.py --check-only
 python scripts/smoke_test.py --imports-only
 python scripts/smoke_test.py --load-models
-python scripts/run_inference.py --text "Olá, isso é um teste." --lang pt --output-dir inference_outputs
+python scripts/run_inference.py --text "Olá, este é um teste curto." --lang pt --output-dir inference_outputs
 ```
 
 Recommended additional checks:

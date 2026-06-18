@@ -13,6 +13,13 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
+from models.latinx.platform_utils import (  # noqa: E402
+    setup_windows_ffmpeg_dlls,
+    windows_audio_dependency_hint,
+)
+
+setup_windows_ffmpeg_dlls()
+
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
@@ -108,7 +115,13 @@ def main() -> None:
 
     for index, audio in enumerate(audios):
         output_path = output_dir / f"output_{index}.wav"
-        torchaudio.save(str(output_path), audio, 16000)
+        try:
+            torchaudio.save(str(output_path), audio, 16000)
+        except Exception as exc:
+            hint = windows_audio_dependency_hint(exc)
+            if hint is not None:
+                raise RuntimeError(hint) from exc
+            raise
         print(f"Wrote {output_path}")
 
 

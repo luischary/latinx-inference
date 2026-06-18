@@ -15,13 +15,40 @@ Supported language codes:
 
 ## Install
 
-Create and activate a clean virtual environment, then install the runtime requirements:
+The inference code has been tested with Python 3.10, 3.11, 3.12, and 3.13. Create and activate a clean virtual environment, then install the runtime requirements:
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 ```
+
+On Windows PowerShell, activate the environment with:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+```
+
+### Windows prerequisites: FFmpeg shared libraries
+
+On Windows, TorchCodec/Torchaudio may require the FFmpeg dynamic libraries (`.dll` files) when saving or loading audio. The common static or `essentials` FFmpeg builds are not enough for this path.
+
+1. Download the **Release Full Shared** build, such as `ffmpeg-release-full-shared.7z`, from [Gyan.dev](https://www.gyan.dev/ffmpeg/builds/).
+2. Extract it to a stable directory, for example `C:\ffmpeg` or `C:\ffmpeg_shared`.
+3. Point `FFMPEG_SHARED_PATH` to the extracted `bin` directory that contains the FFmpeg `.dll` files:
+
+```bat
+set FFMPEG_SHARED_PATH=C:\ffmpeg_shared\bin
+python scripts\run_inference.py --text "Olá, este é um teste curto." --lang pt --output-dir inference_outputs
+```
+
+The inference script also checks common locations such as `C:\ffmpeg\bin`, `C:\ffmpeg_shared\bin`, and `%USERPROFILE%\ffmpeg\bin` automatically.
+
+### GPU installation notes
+
+The pinned requirements are a CPU/simple-install baseline. For Windows or Linux GPU inference, install the `torch`, `torchaudio`, and `torchvision` versions that match your installed NVIDIA driver/CUDA runtime using the official PyTorch installation selector, then install the remaining requirements.
 
 Flash Attention is optional. If your CUDA/PyTorch environment supports it, install it after the base requirements:
 
@@ -37,7 +64,7 @@ Minimal example:
 
 ```bash
 python scripts/run_inference.py \
-  --text "Olá, isso é um teste do LatinX." \
+  --text "Olá, este é um teste curto de síntese de fala." \
   --lang pt \
   --output-dir inference_outputs
 ```
@@ -46,12 +73,12 @@ Multiple languages:
 
 ```bash
 python scripts/run_inference.py \
-  --text "Eu estou com a doença da vaca louca" --lang pt \
-  --text "I think I have mad cow disease" --lang en \
-  --text "yo creo que tengo la enfermedad de la vaca loca" --lang es \
-  --text "Je suis atteint de la maladie de la vache folle" --lang fr \
-  --text "Penso di avere il morbo della mucca pazza" --lang it \
-  --text "Cred că am boala vacii nebune" --lang ro \
+  --text "Olá, este é um teste curto de síntese de fala." --lang pt \
+  --text "Hello, this is a short speech synthesis test." --lang en \
+  --text "Hola, esta es una prueba corta de síntesis de voz." --lang es \
+  --text "Bonjour, ceci est un court test de synthèse vocale." --lang fr \
+  --text "Ciao, questo è un breve test di sintesi vocale." --lang it \
+  --text "Bună, acesta este un scurt test de sinteză vocală." --lang ro \
   --output-dir inference_outputs \
   --seed 1234
 ```
@@ -60,13 +87,39 @@ With conditioning/reference audio:
 
 ```bash
 python scripts/run_inference.py \
-  --text "Olá, isso é um teste do LatinX." \
+  --text "Olá, este é um teste curto de síntese de fala." \
   --lang pt \
   --cond-audio-path /path/to/reference_audio.wav \
   --output-dir inference_outputs
 ```
 
 Generated files are written as `output_0.wav`, `output_1.wav`, etc. inside the output directory.
+
+## Troubleshooting
+
+### Windows: `torchcodec_core*.dll` or FFmpeg load errors
+
+If audio saving/loading fails on Windows with an error similar to:
+
+```text
+OSError: Could not load ... torchcodec_core4.dll
+```
+
+install the FFmpeg **Release Full Shared** build and set `FFMPEG_SHARED_PATH` to the extracted `bin` directory before running inference:
+
+```bat
+set FFMPEG_SHARED_PATH=C:\ffmpeg_shared\bin
+python scripts\run_inference.py --text "Olá, este é um teste curto." --lang pt --output-dir inference_outputs
+```
+
+The relevant directory is the one containing FFmpeg `.dll` files, not only `ffmpeg.exe`.
+
+## Known limitations
+
+- LatinX was trained and aligned primarily for conditional generation. Using a reference audio with `--cond-audio-path` is recommended for voice-preserving use and may be more stable than unconditioned generation.
+- Unconditioned generation is useful for quick tests, but it can be more prone to repetitions or unstable outputs.
+- The current script targets short utterances. It does not implement long-form sentence splitting, chunking, crossfading, or concatenation.
+- Compatibility statements are based on observed tests, not a guarantee for every PyTorch/CUDA/driver combination.
 
 ## Text normalization
 
