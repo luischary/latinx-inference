@@ -33,8 +33,8 @@ def setup_windows_ffmpeg_dlls() -> Path | None:
 
     candidates.extend(
         [
-            Path(r"C:\ffmpeg\bin"),
-            Path(r"C:\ffmpeg_shared\bin"),
+            Path(r"C:/ffmpeg_shared/bin"),
+            Path(r"C:/ffmpeg/bin"),
             Path.home() / "ffmpeg" / "bin",
         ]
     )
