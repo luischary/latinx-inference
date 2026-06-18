@@ -58,14 +58,22 @@ If Windows inference reaches the audio-saving stage and fails with an error like
 OSError: Could not load ... torchcodec_core4.dll
 ```
 
-install the FFmpeg **Release Full Shared** build, such as `ffmpeg-release-full-shared.7z` from Gyan.dev, and point `FFMPEG_SHARED_PATH` to the extracted `bin` directory:
+install the FFmpeg **Release Full Shared** build, such as `ffmpeg-release-full-shared.7z` from Gyan.dev, and point `FFMPEG_SHARED_PATH` to the extracted `bin` directory or installation root:
 
 ```bat
 set FFMPEG_SHARED_PATH=C:\ffmpeg_shared\bin
 python scripts\run_inference.py --text "Olá, este é um teste curto." --lang pt --output-dir inference_outputs
 ```
 
-The runtime calls `setup_windows_ffmpeg_dlls()` before importing TorchCodec/Torchaudio-sensitive modules. It checks `FFMPEG_SHARED_PATH`, `C:\ffmpeg\bin`, `C:\ffmpeg_shared\bin`, and `%USERPROFILE%\ffmpeg\bin`.
+For Git Bash on Windows, use an exported and quoted value such as:
+
+```bash
+export FFMPEG_SHARED_PATH='C:/ffmpeg_shared/bin'
+# or
+export FFMPEG_SHARED_PATH='/c/ffmpeg_shared/bin'
+```
+
+The runtime calls `setup_windows_ffmpeg_dlls()` before importing TorchCodec/Torchaudio-sensitive modules. It checks `FFMPEG_SHARED_PATH`, `C:\ffmpeg_shared\bin`, `C:\ffmpeg\bin`, `%USERPROFILE%\ffmpeg_shared\bin`, and `%USERPROFILE%\ffmpeg\bin`, but it only accepts candidates containing FFmpeg shared DLLs (`avcodec*.dll`, `avformat*.dll`, and `avutil*.dll`). This prevents an installed static/`essentials` FFmpeg directory from winning over a valid shared build.
 
 ## Smoke tests
 

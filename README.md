@@ -37,14 +37,23 @@ On Windows, TorchCodec/Torchaudio may require the FFmpeg dynamic libraries (`.dl
 
 1. Download the **Release Full Shared** build, such as `ffmpeg-release-full-shared.7z`, from [Gyan.dev](https://www.gyan.dev/ffmpeg/builds/).
 2. Extract it to a stable directory, for example `C:\ffmpeg` or `C:\ffmpeg_shared`.
-3. Point `FFMPEG_SHARED_PATH` to the extracted `bin` directory that contains the FFmpeg `.dll` files:
+3. Point `FFMPEG_SHARED_PATH` to the extracted `bin` directory that contains the FFmpeg `.dll` files, or to the FFmpeg installation root:
 
 ```bat
 set FFMPEG_SHARED_PATH=C:\ffmpeg_shared\bin
 python scripts\run_inference.py --text "Olá, este é um teste curto." --lang pt --output-dir inference_outputs
 ```
 
-The inference script also checks common locations such as `C:\ffmpeg\bin`, `C:\ffmpeg_shared\bin`, and `%USERPROFILE%\ffmpeg\bin` automatically.
+For Git Bash on Windows, quote the value and prefer forward slashes or the `/c/...` form:
+
+```bash
+export FFMPEG_SHARED_PATH='C:/ffmpeg_shared/bin'
+# or
+export FFMPEG_SHARED_PATH='/c/ffmpeg_shared/bin'
+python scripts/run_inference.py --text "Olá, este é um teste curto." --lang pt --output-dir inference_outputs
+```
+
+The inference script also checks common locations such as `C:\ffmpeg_shared\bin`, `C:\ffmpeg\bin`, `%USERPROFILE%\ffmpeg_shared\bin`, and `%USERPROFILE%\ffmpeg\bin` automatically. It only accepts directories that look like a shared FFmpeg build with DLLs such as `avcodec*.dll`, `avformat*.dll`, and `avutil*.dll`; a static/`essentials` directory with only `ffmpeg.exe` is skipped.
 
 ### GPU installation notes
 
