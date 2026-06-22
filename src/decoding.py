@@ -119,7 +119,6 @@ class LMPipeline:
         nucleus_probas = nucleus_probas / torch.sum(nucleus_probas)
         # nucleus_probas = torch.softmax(nucleus_probas, dim=-1)
 
-        # print(self.tokenizer.untokenize_tokens(nucleus))
         token_chosed = torch.multinomial(nucleus_probas, 1).detach().cpu().item()
         new_token = sorted_indices[token_chosed].detach().cpu().item()
         while new_token in cant_choose:
@@ -162,7 +161,6 @@ class LMPipeline:
         )
         # nucleus_probas = torch.softmax(nucleus_probas, dim=-1)
 
-        # print(self.tokenizer.untokenize_tokens(nucleus))
         token_choosed = torch.multinomial(nucleus_probas, 1)
         new_tokens = sorted_indices[
             torch.arange(token_choosed.shape[0]), token_choosed[:, 0]
@@ -206,7 +204,6 @@ class LMPipeline:
         )
         # nucleus_probas = torch.softmax(nucleus_probas, dim=-1)
 
-        # print(self.tokenizer.untokenize_tokens(nucleus))
         token_choosed = torch.multinomial(nucleus_probas, 1)
         new_tokens = sorted_indices[
             torch.arange(token_choosed.shape[0]), token_choosed[:, 0]
@@ -362,7 +359,6 @@ class LMPipeline:
             nucleus_probas = nucleus_probas / torch.sum(nucleus_probas)
             # nucleus_probas = torch.softmax(nucleus_probas, dim=-1)
 
-            # print(self.tokenizer.untokenize_tokens(nucleus))
             token_chosed = torch.multinomial(nucleus_probas, 1).detach().cpu().item()
             new_token = sorted_indices[token_chosed].detach().cpu().item()
             generated_text.add_new_token(

@@ -1,3 +1,5 @@
+import logging
+
 import torch
 import torch.nn as nn
 import numpy as np
@@ -5,15 +7,20 @@ import numpy as np
 FLASH_AVAILABLE = True
 try:
     from flash_attn import flash_attn_func
-except ModuleNotFoundError as e:
+except ModuleNotFoundError:
     FLASH_AVAILABLE = False
-    print("FLASH ATTENTION NAO ESTA DISPONIVEL")
+    logging.getLogger(__name__).debug(
+        "flash-attn is not available; using fallback attention"
+    )
 
-from charylumodels.transformer.rotary import apply_rotary_emb, apply_cross_rotary_emb
-from charylumodels.transformer.attention import qkv_attention, make_causal_mask
-from charylumodels.transformer.transformer_blocks import FeedFowardBlock
-from charylumodels.transformer.norm import RMSNorm
-from charylumodels.transformer.utils import TransformerCache
+from src.charylumodels.transformer.rotary import (
+    apply_rotary_emb,
+    apply_cross_rotary_emb,
+)
+from src.charylumodels.transformer.attention import qkv_attention, make_causal_mask
+from src.charylumodels.transformer.transformer_blocks import FeedFowardBlock
+from src.charylumodels.transformer.norm import RMSNorm
+from src.charylumodels.transformer.utils import TransformerCache
 
 
 class RotaryMultiHeadAttention(nn.Module):

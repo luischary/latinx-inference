@@ -118,7 +118,6 @@ def block_wise_parallel_attention(
             value_chunk = v[kv_idx]
 
             attn_weights = torch.einsum("bqhd,bkhd->bqhk", query_chunk, key_chunk)
-            # print(attn_weights.shape)
             mask_chunk = attention_mask[
                 :,
                 :,
@@ -130,7 +129,6 @@ def block_wise_parallel_attention(
             # precisa checar se a mascara toda nao eh invalida para este bloco
             if mask_chunk.max() < 0:
                 continue
-            # print(mask_chunk.shape)
 
             attn_weights = attn_weights + mask_chunk
 

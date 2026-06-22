@@ -1,13 +1,8 @@
-import math
-from pathlib import Path
-
 import torch
 
 from models.hifi.model import Generator
 from models.vqautoencoder.model_2 import VQAutoEncoder
 from models.vqautoencoder.configs import model_5_params
-
-from models.hifi.model import Generator
 import models.hifi.configs as hifi_configs
 
 from src.PhonTokenizer.tokenizer import PhonTokenizer
@@ -18,12 +13,21 @@ from models.armodel.inference import (
     ConditinedFlattenARCodecDecoder,
 )
 
+from models.latinx.artifacts import PHONEME_TOKENIZER, resolve_artifact_path
 from models.latinx.inference_utils import (
     prepare_texts,
     run_generation,
     finaliza_processamento,
     make_cond_from_file,
 )
+
+
+def _checkpoint_state(checkpoint: object, legacy_key: str) -> object:
+    """Return a direct HF state dict, with old nested checkpoints as fallback."""
+
+    if isinstance(checkpoint, dict) and legacy_key in checkpoint:
+        return checkpoint[legacy_key]
+    return checkpoint
 
 
 def load_g2p(
@@ -45,7 +49,7 @@ def load_g2p(
     g2p = Charylu_G2P(params, device=device)
 
     g2p.load(
-        "./modelos_treinados/g2p/v2_small_balanced/models_95001.pt",
+        resolve_artifact_path("g2p"),
         load_model=load_model,
     )
     g2p.eval()
@@ -56,7 +60,7 @@ def load_mel_generator(device: torch.device):
     decoder_params = DecoderParams(
         **{
             "codec_embed_dim": 1024,
-            "pos_embed_dim": 16,  # deixa dois tercos pelo menos para o codec
+            "pos_embed_dim": 16,
             "embed_dim": 1024,
             "hidden_size": 1024 * 4,
             "text_embed_size": 1024,
@@ -76,9 +80,7 @@ def load_mel_generator(device: torch.device):
 
 
 def load_phoneme_tokenizer():
-    tokenizer = PhonTokenizer(
-        tokenizer_path="/home/luis/projetos/LatinX/src/PhonTokenizer/tokenizer_v3.json"
-    )
+    tokenizer = PhonTokenizer(tokenizer_path=str(PHONEME_TOKENIZER))
     tokenizer.load()
     return tokenizer
 
@@ -89,27 +91,22 @@ def load_hifi():
         n_mels=hifi_configs.n_mels,
         model_dim=hifi_configs.model_dim,
     )
-    # checkpoint = torch.load(
-    #     f"/home/luis/projetos/LatinX/modelos_treinados/hifi/hifi_novo_v1/last.pt",
-    #     map_location="cpu",
-    # )
     checkpoint = torch.load(
-        f"/home/luis/projetos/LatinX/modelos_treinados/hifi/hifi_novo_big_v2/last.pt",
+        resolve_artifact_path("hifi"),
         map_location="cpu",
     )
-    generator.load_state_dict(checkpoint["generator"])
+    generator.load_state_dict(_checkpoint_state(checkpoint, "generator"))
     generator.eval()
     return generator
 
 
 def load_image_autoencoder():
     model = VQAutoEncoder(params=model_5_params)
-    model.load_state_dict(
-        torch.load(
-            "/home/luis/projetos/LatinX/modelos_treinados/vq_autoencoder/vq_autoencoder_v43/last.pt",
-            map_location="cpu",
-        )["autoencoder"]
+    checkpoint = torch.load(
+        resolve_artifact_path("vq_autoencoder"),
+        map_location="cpu",
     )
+    model.load_state_dict(_checkpoint_state(checkpoint, "autoencoder"))
     model.eval()
     return model
 
@@ -121,7 +118,6 @@ class LatinX:
     ):
         self.device = device
 
-        # Carregar modelos
         self.g2p_model = load_g2p(device=self.device)
 
         self.ar_decoder = load_mel_generator(self.device)
@@ -133,18 +129,15 @@ class LatinX:
         self.phoneme_tokenizer = load_phoneme_tokenizer()
 
     def generate(self, texts, langs, cond_audio_path: str = None):
-        # prepara os textos
         phons = prepare_texts(texts, langs, self.g2p_model, self.phoneme_tokenizer).to(
             self.device
         )
         batch_size = phons.shape[0]
 
-        # prepara o condicional
         if cond_audio_path is not None:
             cond_tokens = make_cond_from_file(
                 cond_audio_path, self.vqvae, self.device, limit=False
             )
-            # faz a dimensao de batch do condicional
             if len(cond_tokens.shape) == 1:
                 cond_tokens = cond_tokens.unsqueeze(0)
             cond_tokens = cond_tokens.repeat(batch_size, 1)
@@ -152,7 +145,6 @@ class LatinX:
         else:
             cond_tokens = None
 
-        # agora gera os tokens de mel
         generated_mel_tokens = run_generation(
             self.ar_decoder,
             cond_tokens,
@@ -163,7 +155,6 @@ class LatinX:
             repetition_window_size=240,
             repetition_max_r=10,
         )
-        # e por fim gera o audio
         audios = finaliza_processamento(
             gerados=generated_mel_tokens,
             audio_decoder=self.vqvae,

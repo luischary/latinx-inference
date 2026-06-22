@@ -83,7 +83,6 @@ def string_num_to_string(string_num, lang):
     O espaco deve ser removido no pos processamento caso necessario
     """
     numero, virgula = separar_inteira_decimal(string_num)
-    # print(numero, virgula)
     rep_num = funcs[lang](numero)
     if virgula > 0:
         return f" {rep_num}{juncoes[lang]}{funcs[lang](virgula)} "

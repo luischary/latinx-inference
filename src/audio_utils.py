@@ -3,7 +3,6 @@ import torch
 import torchaudio
 
 import librosa
-import numpy as np
 import soundfile as sf
 
 
@@ -18,48 +17,35 @@ def normalize_loudness(
         reference_audio_path (str): Caminho para o áudio de referência de loudness.
         output_audio_path (str): Caminho para salvar o áudio normalizado.
     """
-    try:
-        # 1. Carregar os áudios
-        # Usamos a mesma sample rate (sr) para garantir a consistência
-        audio_input, sr_input = librosa.load(input_audio_path, sr=None)
-        audio_ref, sr_ref = librosa.load(reference_audio_path, sr=sr_input)
+    # 1. Carregar os áudios
+    # Usamos a mesma sample rate (sr) para garantir a consistência
+    audio_input, sr_input = librosa.load(input_audio_path, sr=None)
+    audio_ref, sr_ref = librosa.load(reference_audio_path, sr=sr_input)
 
-        # 2. Calcular o RMS de cada áudio
-        # librosa.feature.rms retorna um array de valores RMS por frame, então pegamos a média.
-        rms_input = np.mean(librosa.feature.rms(y=audio_input))
-        rms_ref = np.mean(librosa.feature.rms(y=audio_ref))
+    # 2. Calcular o RMS de cada áudio
+    # librosa.feature.rms retorna um array de valores RMS por frame, então pegamos a média.
+    rms_input = np.mean(librosa.feature.rms(y=audio_input))
+    rms_ref = np.mean(librosa.feature.rms(y=audio_ref))
 
-        print(f"Loudness (RMS) do Input: {rms_input:.4f}")
-        print(f"Loudness (RMS) da Referência: {rms_ref:.4f}")
+    # Evitar divisão por zero se o áudio de entrada for silêncio
+    if rms_input == 0:
+        raise ValueError("Input audio is silent; loudness normalization is not possible.")
 
-        # Evitar divisão por zero se o áudio de entrada for silêncio
-        if rms_input == 0:
-            print("Áudio de entrada é silencioso, não é possível normalizar.")
-            return
+    # 3. Calcular o fator de ganho
+    ganho = rms_ref / rms_input
+    # 4. Aplicar o ganho ao áudio de entrada
+    audio_normalizado = audio_input * ganho
 
-        # 3. Calcular o fator de ganho
-        ganho = rms_ref / rms_input
-        print(f"Fator de Ganho Aplicado: {ganho:.4f}")
+    # 5. Verificar e corrigir clipping
+    # Se algum valor absoluto da amostra for maior que 1.0, o áudio irá "clipar" (distorcer).
+    # Normalizamos o pico para 0.99 para evitar isso, se necessário.
+    max_amplitude = np.max(np.abs(audio_normalizado))
+    if max_amplitude > 1.0:
+        audio_normalizado /= max_amplitude * 1.01  # Um pouco de headroom
 
-        # 4. Aplicar o ganho ao áudio de entrada
-        audio_normalizado = audio_input * ganho
-
-        # 5. Verificar e corrigir clipping
-        # Se algum valor absoluto da amostra for maior que 1.0, o áudio irá "clipar" (distorcer).
-        # Normalizamos o pico para 0.99 para evitar isso, se necessário.
-        max_amplitude = np.max(np.abs(audio_normalizado))
-        if max_amplitude > 1.0:
-            print(
-                f"Aviso: Clipping detectado (amplitude máxima {max_amplitude:.4f}). Normalizando o pico para 0.99."
-            )
-            audio_normalizado /= max_amplitude * 1.01  # Um pouco de headroom
-
-        # 6. Salvar o áudio resultante
-        sf.write(output_audio_path, audio_normalizado, sr_input)
-        print(f"Áudio normalizado e salvo com sucesso em: {output_audio_path}")
-
-    except Exception as e:
-        print(f"Ocorreu um erro: {e}")
+    # 6. Salvar o áudio resultante
+    sf.write(output_audio_path, audio_normalizado, sr_input)
+    return output_audio_path
 
 
 # agora vamos tirar os silencios
@@ -367,13 +353,11 @@ def load_16k(
 ):
     try:
         audio, sr = torchaudio.load(audio_path, backend="ffmpeg", normalize=True)
-    except:
+    except Exception:
         try:
             audio, sr = torchaudio.load(audio_path, backend="soundfile", normalize=True)
-        except:
-            print("AUDIO CAGADO")
-            print(audio_path)
-            raise FileNotFoundError("Nao foi possivel abrir o audio")
+        except Exception as soundfile_error:
+            raise FileNotFoundError(f"Could not open audio file: {audio_path}") from soundfile_error
     if sr != 16000:
         resampler = torchaudio.transforms.Resample(sr, 16000)
         audio = resampler(audio)
@@ -400,12 +384,3 @@ def load_16k(
         audio = audio[:, : int(limit_seconds * 16000)]
 
     return audio
-
-
-if __name__ == "__main__":
-    orig = "/home/luis/projetos/SGCTA/inferencias/teste_oficial/400k_basev5_hb_3600/0/1_audio.mp3"
-    ref = (
-        "/media/luis/BIGGER/datasets/projetos/sgcta_tests_oficial/xttsv2/0/0_audio.mp3"
-    )
-    out = "/home/luis/Pictures/teste_joogle/teste.mp3"
-    normalize_loudness(orig, ref, out)

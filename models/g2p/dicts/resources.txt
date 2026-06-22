@@ -1,7 +1,0 @@
-https://github.com/DanielSWolf/wiki-pronunciation-dict/tree/main
-https://github.com/cmusphinx/cmudict
-https://github.com/Kyubyong/pron_dictionaries
-http://www.nilc.icmc.usp.br/aeiouado/
-
-o melhor (porque consegui pegar todos daqui menos italiano)
-https://github.com/open-dict-data/ipa-dict/tree/master

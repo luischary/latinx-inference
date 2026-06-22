@@ -2,8 +2,8 @@ import torch
 import torch.nn as nn
 import numpy as np
 
-from charylumodels.transformer.activations import NewGELU
-from charylumodels.transformer.attention import qkv_attention
+from src.charylumodels.transformer.activations import NewGELU
+from src.charylumodels.transformer.attention import qkv_attention
 
 
 class PositionalEncoding(nn.Module):

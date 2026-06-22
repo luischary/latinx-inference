@@ -6,13 +6,13 @@ import re
 class PhonTokenizer:
     def __init__(
         self,
-        tokenizer_path: str = "/home/luis/projetos/SGCTA/src/PhonTokenizer/tokenizer.json",
+        tokenizer_path: str | None = None,
     ):
         self.tokens = None
         self.inv_tokens = None
         self.special_tokens = None
 
-        self.tokenizer_path = tokenizer_path
+        self.tokenizer_path = tokenizer_path or str(Path(__file__).with_name("tokenizer_v3.json"))
 
     def load(self):
         dados = json.loads(Path(self.tokenizer_path).read_text(encoding="utf8"))
@@ -40,13 +40,3 @@ class PhonTokenizer:
         # por ultimo adiciona o end of sentence
         tokenized.append(self.inv_tokens["<EOS>"])
         return tokenized
-
-
-if __name__ == "__main__":
-    tokenizer = PhonTokenizer()
-    tokenizer.load()
-
-    frase = "ˈũ ˈna sey.ˈlã.dʒi.ə, ˈũ ˈẽỹ ta.gwa.ˈtʃĩ.gə. vo.ˈse ˈˈnãʊ̃ pɾe.ˈsi.zə ˈtex ˈũ ˈẽỹ ˈka.də es.ˈkɔ.lə."
-    print(tokenizer.tokenize(frase))
-    frase = "<LANG_PT>ˈũ ˈna sey.ˈlã.dʒi.ə, ˈũ ˈẽỹ ta.gwa.ˈtʃĩ.gə. vo.ˈse ˈˈnãʊ̃ pɾe.ˈsi.zə ˈtex ˈũ ˈẽỹ ˈka.də es.ˈkɔ.lə."
-    print(tokenizer.tokenize(frase))

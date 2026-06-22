@@ -106,11 +106,3 @@ def numero_por_extenso(numero):
         i += 1
 
     return ", ".join(reversed(partes))
-
-
-# Testando a função
-# print(numero_por_extenso(1000))  # mil
-# print(numero_por_extenso(1250))  # mil duzentos e cinquenta
-# print(numero_por_extenso(1800))  # mil e oitocentos
-# print(numero_por_extenso(2000000))  # dois milhões
-# print(numero_por_extenso(3000000000))  # três bilhões

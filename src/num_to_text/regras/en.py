@@ -85,21 +85,3 @@ def number_to_words(number):
         i += 1
 
     return ", ".join(reversed(parts))
-
-
-# Testing the function
-# print(number_to_words(0))  # zero
-# print(number_to_words(7))  # seven
-# print(number_to_words(15))  # fifteen
-# print(number_to_words(123))  # one hundred twenty-three
-# print(number_to_words(1000))  # one thousand
-# print(number_to_words(1250))  # one thousand two hundred fifty
-# print(number_to_words(1800))  # one thousand eight hundred
-# print(number_to_words(1000000))  # one million
-# print(
-#     number_to_words(123456789)
-# )  # one hundred twenty-three million, four hundred fifty-six thousand, seven hundred eighty-nine
-# print(number_to_words(1_000_000_000_000))  # one trillion
-# print(
-#     number_to_words(-9876543210)
-# )  # minus nine billion, eight hundred seventy-six million, five hundred forty-three thousand, two hundred ten

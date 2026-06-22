@@ -3,9 +3,9 @@ from dataclasses import dataclass
 import torch
 import torch.nn as nn
 
-from charylumodels.transformer.attention_blocks import RotaryMultiHeadFlashAttention
-from charylumodels.transformer.transformer_blocks import FeedFowardBlock
-from charylumodels.transformer.rotary import precompute_freqs_cis
+from src.charylumodels.transformer.attention_blocks import RotaryMultiHeadFlashAttention
+from src.charylumodels.transformer.transformer_blocks import FeedFowardBlock
+from src.charylumodels.transformer.rotary import precompute_freqs_cis
 
 
 @dataclass
