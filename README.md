@@ -73,7 +73,7 @@ Minimal example:
 
 ```bash
 python scripts/run_inference.py \
-  --text "Olá, este é um teste curto de síntese de fala." \
+  --text "Este é um teste curto de síntese de fala." \
   --lang pt \
   --output-dir inference_outputs
 ```
@@ -82,12 +82,12 @@ Multiple languages:
 
 ```bash
 python scripts/run_inference.py \
-  --text "Olá, este é um teste curto de síntese de fala." --lang pt \
-  --text "Hello, this is a short speech synthesis test." --lang en \
-  --text "Hola, esta es una prueba corta de síntesis de voz." --lang es \
-  --text "Bonjour, ceci est un court test de synthèse vocale." --lang fr \
-  --text "Ciao, questo è un breve test di sintesi vocale." --lang it \
-  --text "Bună, acesta este un scurt test de sinteză vocală." --lang ro \
+  --text "A mesma voz fala em todas as línguas." --lang pt \
+  --text "The same voice speaks in every lnaguage." --lang en \
+  --text "La misma voz habla en todas las lenguas." --lang es \
+  --text "La même voix parle dans toutes les langues." --lang fr \
+  --text "la stessa voce parla in tutte le lingue." --lang it \
+  --text "Aceeași voce vorbește în toate limbile." --lang ro \
   --output-dir inference_outputs \
   --seed 1234
 ```
@@ -96,7 +96,7 @@ With conditioning/reference audio:
 
 ```bash
 python scripts/run_inference.py \
-  --text "Olá, este é um teste curto de síntese de fala." \
+  --text "Este é um teste curto de síntese de fala." \
   --lang pt \
   --cond-audio-path /path/to/reference_audio.wav \
   --output-dir inference_outputs
