@@ -58,6 +58,12 @@ ARTIFACTS: dict[str, Artifact] = {
         legacy_path=REPO_ROOT
         / "modelos_treinados/vq_autoencoder/vq_autoencoder_v43/last.pt",
     ),
+    "config": Artifact(
+        name="config",
+        filename="config.json",
+        description="Hugging Face model metadata/configuration file",
+        legacy_path=REPO_ROOT / "config.json",
+    ),
 }
 
 # Small tokenizer tables used by the runtime. These are kept in git for now.
