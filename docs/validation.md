@@ -18,8 +18,12 @@ Expected public files:
 - `ar_decoder.pt`
 - `hifi.pt`
 - `vq_autoencoder.pt`
+- `config.json`
 
 The phoneme tokenizer and G2P tokenizer dictionaries are small and kept in git.
+`config.json` is intentionally checked on the Hub by the artifact downloader so
+Hugging Face model-download analytics include this repository in normal setup
+flows.
 
 ## Artifact checks
 

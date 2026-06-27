@@ -14,9 +14,10 @@ This is the working checklist for the `inference` branch. It records known follo
     - `ar_decoder.pt`
     - `hifi.pt`
     - `vq_autoencoder.pt`
+    - `config.json`
 - [x] Implement artifact download from Hugging Face Hub.
   - `models/latinx/artifacts.py` centralizes the repo id, filenames, env overrides, and `huggingface_hub.hf_hub_download` calls.
-  - `scripts/download_artifacts.py --check-only` validates the flat Hub layout without downloading large weights.
+  - `scripts/download_artifacts.py --check-only` validates the flat Hub layout without downloading large weights, including `config.json` for Hugging Face download tracking.
   - Runtime loaders now download/cache missing artifacts automatically and load direct state dicts.
 - [x] Verify the end-to-end inference path locally after dependencies and artifacts are available.
   - Luis validated the minimal PT-BR inference path locally.
